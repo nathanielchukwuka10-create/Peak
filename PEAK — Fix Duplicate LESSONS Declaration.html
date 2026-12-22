@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEAK — LEARN · PRACTISE · EXCEL.</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            peak: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #f8fafc; color: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-4 right-4 z-[100] hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2"></div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[90] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl">
+      <h3 id="confirmTitle" class="font-display text-lg font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mt-2"></p>
+      <div class="flex justify-end gap-3 mt-6">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-peak-600 text-white text-sm font-semibold hover:bg-peak-700">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIDEO PLAYER MODAL ==================== -->
+  <div id="videoModal" class="fixed inset-0 z-[90] hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <div>
+          <h3 id="videoModalTitle" class="font-display font-bold text-slate-900 text-sm sm:text-base line-clamp-1"></h3>
+          <p id="videoModalMeta" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="closeVideoModal" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 font-bold">✕</button>
+      </div>
+      <div class="aspect-video bg-black">
+        <iframe id="videoIframe" class="w-full h-full" src="" title="PEAK Video Lesson" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <a id="videoExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-peak-600 hover:underline">Open directly on YouTube ↗</a>
+        <button id="videoPracticeBtn" class="px-3.5 py-1.5 rounded-lg bg-peak-600 text-white text-xs font-semibold hover:bg-peak-700">Practice Related Questions</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH GATE / ACCOUNT MODAL ==================== -->
+  <div id="authModal" class="fixed inset-0 z-[80] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-peak-600 text-white flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-5 5 10H3z"/></svg>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-slate-900 leading-none">PEAK</div>
+            <div class="text-[10px] font-bold tracking-widest text-peak-600 mt-0.5">LEARN · PRACTISE · EXCEL.</div>
+          </div>
+        </div>
+        <button id="closeAuthModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl mb-5 text-xs font-semibold">
+        <button data-auth-tab="login" class="auth-tab-btn py-2 rounded-lg bg-white text-slate-900 shadow-sm">Login</button>
+        <button data-auth-tab="register" class="auth-tab-btn py-2 rounded-lg text-slate-600">Register</button>
+        <button data-auth-tab="reset" class="auth-tab-btn py-2 rounded-lg text-slate-600">Reset</button>
+      </div>
+
+      <p id="authError" class="hidden mb-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
+      <p id="authSuccess" class="hidden mb-3 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg"></p>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+          <input id="loginEmail" type="email" required placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-peak-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-peak-500 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-peak-600 hover:bg-peak-700 text-white font-semibold text-sm transition">Sign In to PEAK</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+          <input id="regName" type="text" required placeholder="e.g., Amina Yusuf" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-peak-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+          <input id="regEmail" type="email" required placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-peak-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password (min 6 chars)</label>
+          <input id="regPassword" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-peak-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Target Examination</label>
+          <select id="regExam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-peak-500 focus:outline-none">
+            <option value="JAMB UTME">JAMB UTME</option>
+            <option value="WAEC">WAEC SSCE</option>
+            <option value="NECO">NECO SSCE</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-peak-600 hover:bg-peak-700 text-white font-semibold text-sm transition">Create Free Account</button>
+      </form>
+
+      <!-- Password Reset Form -->
+      <form id="resetForm" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Email</label>
+          <input id="resetEmail" type="email" required placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-peak-500 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-peak-600 hover:bg-peak-700 text-white font-semibold text-sm transition">Send Recovery Link</button>
+      </form>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 text-center">
+        <button id="guestContinueBtn" class="text-xs font-semibold text-slate-600 hover:text-peak-700">Continue in Guest Mode (saved on this device) →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button data-nav="dashboard" class="flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-peak-500 to-peak-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-5 5 10H3z"/></svg>
+        </div>
+        <div class="leading-none">
+          <div class="font-display font-extrabold text-lg text-slate-900 tracking-tight">PEAK</div>
+          <div class="text-[9px] font-bold tracking-[0.14em] text-peak-600 mt-0.5 hidden sm:block">LEARN · PRACTISE · EXCEL.</div>
+        </div>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+        <button data-nav="dashboard" class="nav-link px-3 py-2 rounded-lg text-peak-700 bg-peak-50 font-semibold">Dashboard</button>
+        <button data-nav="exams" class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Exam Centre</button>
+        <button data-nav="learn" class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Learning</button>
+        <button data-nav="videos" class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Videos</button>
+        <button data-nav="tutor" class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">AI Tutor</button>
+        <button data-nav="analytics" class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Analytics</button>
+        <button data-nav="plan" class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Study Plan</button>
+      </nav>
+
+      <!-- User Status Button -->
+      <div class="flex items-center gap-2">
+        <button id="profileBtn" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border border-slate-200 hover:bg-slate-50 transition">
+          <span id="headerAvatar" class="w-7 h-7 rounded-full bg-peak-100 text-peak-700 font-bold text-xs flex items-center justify-center">G</span>
+          <span id="headerUserName" class="text-xs font-semibold text-slate-700 hidden sm:inline max-w-[110px] truncate">Guest</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 pb-24 lg:pb-10">
+
+    <!-- ==================== VIEW: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="app-view space-y-6 fade-in">
+      <!-- Welcome Hero Card -->
+      <div class="bg-gradient-to-br from-slate-900 via-peak-900 to-peak-700 rounded-2xl p-6 text-white shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold tracking-wide mb-2">
+              <span>LEARN · PRACTISE · EXCEL.</span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold">Welcome back, <span id="dashWelcomeName">Guest Student</span></h1>
+            <p class="text-peak-100 text-sm mt-1">Preparing for <strong id="dashTargetExam">JAMB UTME</strong> • Syllabus aligned for Nigerian secondary schools</p>
+          </div>
+          <div class="flex items-center gap-4 bg-white/10 border border-white/15 rounded-2xl p-4 shrink-0">
+            <div class="text-center px-2">
+              <div id="dashCountdown" class="font-display text-3xl font-extrabold leading-none">--</div>
+              <div class="text-[11px] text-peak-100 mt-1">Days Left</div>
+            </div>
+            <div class="h-10 w-px bg-white/20"></div>
+            <div class="text-center px-2">
+              <div id="dashStreak" class="font-display text-3xl font-extrabold leading-none">1</div>
+              <div class="text-[11px] text-peak-100 mt-1">Day Streak</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Overall Learning</div>
+          <div id="kpiProgress" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0%</div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden"><div id="kpiProgressBar" class="h-full bg-peak-600 rounded-full" style="width:0%"></div></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Questions Attempted</div>
+          <div id="kpiAttempted" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">From real mocks &amp; drills</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Accuracy Rate</div>
+          <div id="kpiAccuracy" class="font-display text-2xl font-extrabold text-peak-700 mt-1">0%</div>
+          <div class="text-[11px] text-slate-400 mt-1">Verified from attempts</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Exams Completed</div>
+          <div id="kpiExams" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">JAMB, WAEC &amp; NECO</div>
+        </div>
+      </div>
+
+      <!-- Quick Access Exam Cards -->
+      <div>
+        <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 mb-3">Examination Centre</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button data-goto-exam="JAMB" class="text-left bg-white border border-slate-200 hover:border-peak-500 rounded-2xl p-5 shadow-sm transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-full bg-peak-100 text-peak-800 text-xs font-bold">CBT Mock</span>
+              <span class="text-peak-600 font-bold text-sm group-hover:translate-x-0.5 transition">Start →</span>
+            </div>
+            <h3 class="font-display font-bold text-slate-900">JAMB UTME Mock</h3>
+            <p class="text-xs text-slate-500 mt-1">Use of English (60Q) + 3 electives (40Q each) • 120 mins • Scored out of 400.</p>
+          </button>
+          <button data-goto-exam="WAEC" class="text-left bg-white border border-slate-200 hover:border-peak-500 rounded-2xl p-5 shadow-sm transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">9-Subject Plan</span>
+              <span class="text-peak-600 font-bold text-sm group-hover:translate-x-0.5 transition">Open →</span>
+            </div>
+            <h3 class="font-display font-bold text-slate-900">WAEC Mock</h3>
+            <p class="text-xs text-slate-500 mt-1">Objective, Theory/Essay &amp; Practical papers with realistic paper durations.</p>
+          </button>
+          <button data-goto-exam="NECO" class="text-left bg-white border border-slate-200 hover:border-peak-500 rounded-2xl p-5 shadow-sm transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">9-Subject Plan</span>
+              <span class="text-peak-600 font-bold text-sm group-hover:translate-x-0.5 transition">Open →</span>
+            </div>
+            <h3 class="font-display font-bold text-slate-900">NECO SSCE Mock</h3>
+            <p class="text-xs text-slate-500 mt-1">Separate subject Objective, Theory &amp; Practical mocks with analysis.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two Column Insights -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-slate-900">Recent Mock Results</h3>
+            <button data-nav="analytics" class="text-xs font-semibold text-peak-600 hover:underline">View Analytics</button>
+          </div>
+          <div id="dashRecentResults" class="space-y-2.5 text-sm text-slate-500"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-slate-900">Weakest Topics &amp; Recommendations</h3>
+            <button data-nav="learn" class="text-xs font-semibold text-peak-600 hover:underline">Open Lessons</button>
+          </div>
+          <div id="dashRecommendations" class="space-y-2.5 text-sm text-slate-500"></div>
+        </div>
+      </div>
+
+      <!-- Featured Videos Strip -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Featured Video Lessons</h2>
+          <button data-nav="videos" class="text-xs font-semibold text-peak-600 hover:underline">See all 6 verified videos →</button>
+        </div>
+        <div id="dashVideoStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: EXAMINATION CENTRE ==================== -->
+    <section id="view-exams" class="app-view hidden space-y-5 fade-in">
+      <!-- Exam Selector Tabs -->
+      <div id="examSetupContainer" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display text-2xl font-extrabold text-slate-900">Examination Centre</h1>
+            <p class="text-sm text-slate-500">Choose a realistic examination environment to begin.</p>
+          </div>
+          <div class="flex bg-white border border-slate-200 p-1 rounded-xl gap-1">
+            <button data-exam-tab="JAMB" class="exam-tab-btn px-4 py-2 rounded-lg text-xs font-bold bg-peak-600 text-white">JAMB UTME</button>
+            <button data-exam-tab="WAEC" class="exam-tab-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">WAEC SSCE</button>
+            <button data-exam-tab="NECO" class="exam-tab-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">NECO SSCE</button>
+          </div>
+        </div>
+
+        <!-- JAMB SETUP -->
+        <div id="exam-setup-JAMB" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900">JAMB UTME CBT Mock Setup</h2>
+            <p class="text-sm text-slate-500 mt-1"><strong>Use of English</strong> is compulsory. Select <strong>exact 3 additional subjects</strong> (4 subjects total). Full format: 180 questions (60 English + 40 per elective) in 120 minutes, scored out of 400.</p>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Compulsory Subject</div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-peak-50 border border-peak-200 text-peak-800 text-sm font-semibold">✓ Use of English (Compulsory)</div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Select 3 Additional Subjects</span>
+              <span id="jambSelectedCount" class="text-xs font-bold text-peak-600">0 / 3 selected</span>
+            </div>
+            <!-- Department Filter & Search for JAMB Subject Picker -->
+            <div class="flex flex-col sm:flex-row gap-2 mb-3">
+              <input id="jambSubjectSearch" type="text" placeholder="Search Nigerian subjects (e.g. Hausa, Solar, Physics)..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-peak-500 focus:outline-none" />
+              <div id="jambGroupChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            </div>
+            <div id="jambSubjectGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Mock Mode</label>
+              <select id="jambModeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="quick">Quick Practice Subset (Proportional / 400, 20 mins)</option>
+                <option value="full">Full 180-Question Format (120 mins, / 400)</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button id="jambInstructionsBtn" class="w-full py-2.5 rounded-xl bg-peak-600 hover:bg-peak-700 text-white font-bold text-sm transition">Proceed to Instructions →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- WAEC & NECO SETUP (rendered dynamically) -->
+        <div id="exam-setup-WAEC" class="hidden bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5"></div>
+        <div id="exam-setup-NECO" class="hidden bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5"></div>
+      </div>
+
+      <!-- PRE-EXAM INSTRUCTIONS -->
+      <div id="examInstructionsView" class="hidden bg-white border border-slate-200 rounded-2xl p-6 max-w-2xl mx-auto shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span id="instExamBadge" class="px-2.5 py-1 rounded-full bg-peak-100 text-peak-800 text-xs font-bold">JAMB UTME</span>
+            <h2 id="instTitle" class="font-display text-xl font-extrabold text-slate-900 mt-2">Examination Instructions</h2>
+          </div>
+        </div>
+        <div id="instDetails" class="grid grid-cols-2 gap-3 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200"></div>
+        <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+          <li>Read every question carefully before selecting your answer.</li>
+          <li>Answer-option positions are fairly randomized for this attempt and stay fixed until submission.</li>
+          <li>You can flag questions for review and revisit them anytime before time runs out.</li>
+          <li>The examination will <strong>automatically submit</strong> when the countdown reaches <strong>00:00</strong>.</li>
+        </ul>
+        <div class="flex justify-between gap-3 pt-2">
+          <button id="cancelInstBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-50">← Back</button>
+          <button id="beginExamBtn" class="px-6 py-2.5 rounded-xl bg-peak-600 hover:bg-peak-700 text-white text-sm font-bold">Start Examination Now</button>
+        </div>
+      </div>
+
+      <!-- LIVE CBT / OBJECTIVE EXAM -->
+      <div id="liveExamView" class="hidden space-y-4">
+        <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <div>
+            <div id="liveExamName" class="text-[11px] font-bold tracking-wider text-sky-300 uppercase">PEAK CBT</div>
+            <div id="liveExamCandidate" class="font-display font-bold text-sm sm:text-base">Candidate: Guest</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="liveTimer" class="font-mono text-xl font-bold px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15">00:00</div>
+            <button id="submitExamBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">Submit</button>
+          </div>
+        </div>
+        <!-- Subject Tabs during multi-subject JAMB CBT -->
+        <div id="liveSubjectTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <div class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between min-h-[360px]">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="liveQNum" class="px-2.5 py-1 rounded-lg bg-peak-100 text-peak-800 text-xs font-bold">Q1</span>
+                  <span id="liveQBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">PEAK Original Practice</span>
+                  <span id="liveQTopic" class="text-xs text-slate-500"></span>
+                </div>
+                <button id="liveFlagBtn" class="px-3 py-1.5 rounded-lg border border-amber-300 text-amber-800 bg-amber-50 text-xs font-semibold hover:bg-amber-100">Flag for Review</button>
+              </div>
+              <p id="liveQText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-5"></p>
+              <div id="liveOptions" class="space-y-2.5"></div>
+            </div>
+            <div class="flex items-center justify-between pt-5 mt-6 border-t border-slate-100">
+              <button id="livePrevBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-50">← Previous</button>
+              <button id="liveNextBtn" class="px-4 py-2 rounded-xl bg-peak-600 text-white text-sm font-semibold hover:bg-peak-700">Next →</button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm h-fit">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Question Palette</h3>
+            <div id="livePalette" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-1.5 max-h-64 overflow-y-auto"></div>
+            <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Answered</div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400"></span> Flagged</div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-peak-600"></span> Current</div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200"></span> Unanswered</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THEORY / PRACTICAL WORKSPACE -->
+      <div id="theoryExamView" class="hidden space-y-4">
+        <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div id="theoryExamBadge" class="text-[11px] font-bold tracking-wider text-sky-300 uppercase">WAEC THEORY</div>
+            <div id="theoryExamTitle" class="font-display font-bold"></div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="theoryTimer" class="font-mono text-xl font-bold px-3.5 py-1.5 rounded-xl bg-white/10">90:00</div>
+            <button id="submitTheoryBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">Submit Paper</button>
+          </div>
+        </div>
+        <div id="theoryQuestionsContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- RESULTS & CORRECTIONS -->
+      <div id="examResultsView" class="hidden space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div id="resBadge" class="text-xs font-bold uppercase tracking-wider text-peak-600">Examination Result</div>
+            <h2 id="resScore" class="font-display text-3xl font-extrabold text-slate-900 mt-1">0 / 400</h2>
+            <p id="resSubtext" class="text-sm text-slate-500 mt-1"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="backToExamsBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-50">Back to Exam Centre</button>
+            <button data-nav="analytics" class="px-4 py-2.5 rounded-xl bg-peak-600 text-white text-sm font-semibold hover:bg-peak-700">Open Analytics</button>
+          </div>
+        </div>
+        <div id="resBreakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div id="resCorrections" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: LEARNING CENTRE ==================== -->
+    <section id="view-learn" class="app-view hidden space-y-5 fade-in">
+      <div>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900">Learning Centre</h1>
+        <p class="text-xs text-slate-500 mt-1 bg-peak-50 border border-peak-200 text-peak-900 px-3 py-2 rounded-xl inline-block">
+          <strong>Syllabus Version:</strong> Based on Official JAMB IBASS 2026 Syllabus (ibass.jamb.gov.ng/e-syllabus) — Unpublished 2027 official syllabuses are not claimed as verified.
+        </p>
+      </div>
+      <!-- Search & Group Filter -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="learnSearchInput" type="text" placeholder="Search subjects or topics (e.g., Marketing, Yoruba, Data Processing)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:ring-2 focus:ring-peak-500 focus:outline-none" />
+      </div>
+      <div class="flex flex-wrap gap-2" id="learnSubjectChips"></div>
+      <div id="learnLessonsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW: VIDEO LESSONS ==================== -->
+    <section id="view-videos" class="app-view hidden space-y-5 fade-in">
+      <div>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900">Verified Video Lessons</h1>
+        <p class="text-sm text-slate-500">Curated real educational YouTube tutorials for JAMB, WAEC &amp; NECO preparation.</p>
+      </div>
+      <div id="videoFilterChips" class="flex flex-wrap gap-2"></div>
+      <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW: AI STUDY ASSISTANT ==================== -->
+    <section id="view-tutor" class="app-view hidden space-y-4 fade-in">
+      <div>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900">PEAK AI Study Assistant</h1>
+        <p class="text-sm text-slate-500">Powered by Gemini API — ask for step-by-step explanations, syllabus practice questions, or study advice.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button data-prompt="Explain concord rules in JAMB Use of English with 3 worked examples." class="tutor-quick px-3 py-1.5 rounded-full bg-peak-50 border border-peak-200 text-peak-800 text-xs font-semibold hover:bg-peak-100">Concord Rules</button>
+        <button data-prompt="Give me 3 syllabus-based JAMB Physics questions on Newton's laws with step-by-step solutions." class="tutor-quick px-3 py-1.5 rounded-full bg-peak-50 border border-peak-200 text-peak-800 text-xs font-semibold hover:bg-peak-100">Physics Practice</button>
+        <button data-prompt="Explain the difference between Demand and Quantity Demanded for WAEC Economics." class="tutor-quick px-3 py-1.5 rounded-full bg-peak-50 border border-peak-200 text-peak-800 text-xs font-semibold hover:bg-peak-100">Economics Help</button>
+        <button data-prompt="Create a 7-day revision plan for a JAMB student struggling with Mathematics and Chemistry." class="tutor-quick px-3 py-1.5 rounded-full bg-peak-50 border border-peak-200 text-peak-800 text-xs font-semibold hover:bg-peak-100">7-Day Plan</button>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col h-[480px] overflow-hidden">
+        <div id="tutorMessages" class="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/60">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 max-w-[85%] text-sm text-slate-700 shadow-sm">
+            Hello! I am your <strong>PEAK AI Tutor</strong>. Ask me any question from Use of English, Mathematics, Sciences, Commercial, or Arts—I'll break it down step by step.
+          </div>
+        </div>
+        <form id="tutorForm" class="p-3 border-t border-slate-200 bg-white flex gap-2">
+          <input id="tutorInput" type="text" required placeholder="Ask a topic, question, or paste a problem..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-peak-500 focus:outline-none" />
+          <button id="tutorSendBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-peak-600 hover:bg-peak-700 text-white text-sm font-bold shrink-0">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ANALYTICS ==================== -->
+    <section id="view-analytics" class="app-view hidden space-y-5 fade-in">
+      <div>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900">Performance &amp; Analytics</h1>
+        <p class="text-sm text-slate-500">All charts and metrics are calculated strictly from your real completed attempts.</p>
+      </div>
+      <div id="analyticsContent" class="space-y-5"></div>
+    </section>
+
+    <!-- ==================== VIEW: STUDY PLAN ==================== -->
+    <section id="view-plan" class="app-view hidden space-y-5 fade-in">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold text-slate-900">Personal Study Plan</h1>
+          <p class="text-sm text-slate-500">Set your target exam and date to track daily and weekly tasks.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Target Exam</label>
+            <select id="planExamSelect" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="JAMB UTME">JAMB UTME</option>
+              <option value="WAEC">WAEC SSCE</option>
+              <option value="NECO">NECO SSCE</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Target Date</label>
+            <input id="planDateInput" type="date" value="2027-03-15" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display font-bold text-slate-900">Your Daily &amp; Weekly Tasks</h2>
+          <button id="generatePlanBtn" class="px-3.5 py-1.5 rounded-lg bg-peak-50 text-peak-700 border border-peak-200 text-xs font-bold hover:bg-peak-100">Refresh Recommendations</button>
+        </div>
+        <form id="addTaskForm" class="flex gap-2">
+          <input id="newTaskInput" type="text" required placeholder="Add a custom study task..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-peak-600 text-white text-sm font-semibold">Add</button>
+        </form>
+        <div id="studyTasksList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PROFILE ==================== -->
+    <section id="view-profile" class="app-view hidden space-y-5 fade-in max-w-2xl mx-auto">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-4">
+          <div id="profAvatar" class="w-14 h-14 rounded-2xl bg-peak-100 text-peak-700 font-display font-extrabold text-xl flex items-center justify-center">G</div>
+          <div>
+            <h1 id="profName" class="font-display text-xl font-extrabold text-slate-900">Guest Student</h1>
+            <p id="profEmail" class="text-sm text-slate-500">Guest Mode — progress saved on this device</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+          <button id="profAuthActionBtn" class="px-4 py-2 rounded-xl bg-peak-600 text-white text-sm font-semibold hover:bg-peak-700">Sign In / Register to Sync</button>
+          <button id="profLogoutBtn" class="hidden px-4 py-2 rounded-xl border border-rose-200 text-rose-700 text-sm font-semibold hover:bg-rose-50">Log Out</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around text-[10px] font-semibold">
+    <button data-nav="dashboard" class="mob-nav flex flex-col items-center gap-0.5 text-peak-600 px-2 py-1"><span>🏠</span><span>Home</span></button>
+    <button data-nav="exams" class="mob-nav flex flex-col items-center gap-0.5 text-slate-500 px-2 py-1"><span>📝</span><span>Exams</span></button>
+    <button data-nav="learn" class="mob-nav flex flex-col items-center gap-0.5 text-slate-500 px-2 py-1"><span>📚</span><span>Learn</span></button>
+    <button data-nav="videos" class="mob-nav flex flex-col items-center gap-0.5 text-slate-500 px-2 py-1"><span>▶️</span><span>Videos</span></button>
+    <button data-nav="tutor" class="mob-nav flex flex-col items-center gap-0.5 text-slate-500 px-2 py-1"><span>🤖</span><span>Tutor</span></button>
+    <button data-nav="analytics" class="mob-nav flex flex-col items-center gap-0.5 text-slate-500 px-2 py-1"><span>📊</span><span>Stats</span></button>
+  </nav>
+
+  <!-- ==================== APP LOGIC (ES MODULE) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // DATA: SUBJECTS, QUESTION BANK, LESSONS & VERIFIED VIDEOS
+    // =========================================================
+    const SUBJECT_CATALOG = [
+      // Core / Cross-Cutting
+      { name: 'Use of English / English Language', group: 'Core' },
+      { name: 'General Mathematics', group: 'Core' },
+      { name: 'Civic Education', group: 'Core' },
+      { name: 'Citizenship & Heritage Studies', group: 'Core' },
+      { name: 'Digital Technologies / Computer Studies', group: 'Core' },
+      // Science & Technology
+      { name: 'Physics', group: 'Science' },
+      { name: 'Chemistry', group: 'Science' },
+      { name: 'Biology', group: 'Science' },
+      { name: 'Further Mathematics', group: 'Science' },
+      { name: 'Agricultural Science', group: 'Science' },
+      { name: 'Geography', group: 'Science' },
+      { name: 'Technical Drawing', group: 'Science' },
+      { name: 'Health Education', group: 'Science' },
+      { name: 'Foods & Nutrition', group: 'Science' },
+      { name: 'Data Processing', group: 'Science' },
+      // Commercial / Business
+      { name: 'Economics', group: 'Commercial' },
+      { name: 'Financial Accounting', group: 'Commercial' },
+      { name: 'Commerce', group: 'Commercial' },
+      { name: 'Marketing', group: 'Commercial' },
+      { name: 'Insurance', group: 'Commercial' },
+      { name: 'Office Practice', group: 'Commercial' },
+      { name: 'Store Management', group: 'Commercial' },
+      { name: 'Book Keeping', group: 'Commercial' },
+      // Arts & Humanities
+      { name: 'Literature in English', group: 'Arts' },
+      { name: 'Government', group: 'Arts' },
+      { name: 'Christian Religious Studies (CRS)', group: 'Arts' },
+      { name: 'Islamic Studies (IS)', group: 'Arts' },
+      { name: 'Nigerian History', group: 'Arts' },
+      { name: 'Visual Arts / Fine Arts', group: 'Arts' },
+      { name: 'Music', group: 'Arts' },
+      { name: 'Home Management', group: 'Arts' },
+      { name: 'Catering Craft', group: 'Arts' },
+      // Nigerian & Foreign Languages
+      { name: 'Hausa', group: 'Languages' },
+      { name: 'Igbo', group: 'Languages' },
+      { name: 'Yoruba', group: 'Languages' },
+      { name: 'French', group: 'Languages' },
+      { name: 'Arabic', group: 'Languages' },
+      // Popular Trade Subjects
+      { name: 'Animal Husbandry / Livestock Farming', group: 'Trade' },
+      { name: 'Fisheries', group: 'Trade' },
+      { name: 'Solar Photovoltaic Installation', group: 'Trade' },
+      { name: 'Fashion Design & Garment Making', group: 'Trade' },
+      { name: 'Computer Hardware & GSM Repairs', group: 'Trade' },
+      { name: 'Beauty & Cosmetology', group: 'Trade' },
+    ];
+
+    const ALL_SUBJECTS = SUBJECT_CATALOG.map((s) => s.name);
+    const SUBJECT_GROUPS = ['All', 'Core', 'Science', 'Commercial', 'Arts', 'Languages', 'Trade'];
+
+    // Verified real YouTube URLs ONLY
+    const VERIFIED_VIDEOS = [
+      { id: 'm6F-vzclY7o', title: 'JAMB Use of English Syllabus Explained (2026 Full Guide)', source: '@excelclasshub', subject: 'Use of English', url: 'https://www.youtube.com/watch?v=m6F-vzclY7o' },
+      { id: 'm_sAPxZhwqM', title: 'Use-of-English: Tutorials for UTME/JAMB (Part 1 of 4)', source: '@prepstationng', subject: 'Use of English', url: 'https://www.youtube.com/watch?v=m_sAPxZhwqM' },
+      { id: 'aqfddXpcqC4', title: 'Use of English Verbs in English Language | JAMB Tutorial', source: '@yourstudypath', subject: 'Use of English', url: 'https://www.youtube.com/watch?v=aqfddXpcqC4' },
+      { id: 'llN19UVApdE', title: 'WAEC & NECO Past Questions and Answers | Episode 1 – Mathematics', source: 'SlushCode Universal Tutors (SCUT)', subject: 'Mathematics', url: 'https://www.youtube.com/watch?v=llN19UVApdE' },
+      { id: 'a2Owk3bfHNo', title: 'NECO 2026 Mathematics Solutions | Complete Questions & Step-by-Step', source: 'YouTube Education', subject: 'Mathematics', url: 'https://www.youtube.com/watch?v=a2Owk3bfHNo' },
+      { id: '0_XW0es9eXQ', title: 'JAMB 2026 Free Tutorials | Chemistry, Biology, Physics, English Explained', source: '@EjeogbaKonnect', subject: 'Science', url: 'https://www.youtube.com/watch?v=0_XW0es9eXQ' },
+    ];
+
+    // Syllabus-aligned built-in Question Bank (clearly badged)
+    const QUESTION_BANK = [
+      // Use of English
+      { id: 'eng1', exam: 'JAMB', subject: 'Use of English', topic: 'Concord', diff: 'Easy', badge: 'PEAK Original Practice', q: 'Neither the principal nor the teachers ____ present at the morning assembly.', opts: ['are', 'is', 'was', 'has been'], ans: 0, exp: 'With "neither...nor", the verb agrees with the subject closest to it ("teachers" is plural -> "are").' },
+      { id: 'eng2', exam: 'JAMB', subject: 'Use of English', topic: 'Lexis & Structure', diff: 'Medium', badge: 'Official Syllabus Concept', q: 'The committee decided to ____ the meeting until further notice.', opts: ['adjourn', 'abolish', 'abdicate', 'accost'], ans: 0, exp: '"Adjourn" means to suspend or postpone a meeting to another time.' },
+      { id: 'eng3', exam: 'JAMB', subject: 'Use of English', topic: 'Oral Forms', diff: 'Easy', badge: 'PEAK Original Practice', q: 'Which word has the primary stress on the FIRST syllable?', opts: ['TA-ble', 'a-GAIN', 'be-TWEEN', 're-PORT'], ans: 0, exp: 'Two-syllable nouns like "TA-ble" are typically stressed on the first syllable.' },
+      { id: 'eng4', exam: 'JAMB', subject: 'Use of English', topic: 'Idioms', diff: 'Medium', badge: 'PEAK Original Practice', q: 'To "let the cat out of the bag" means to:', opts: ['reveal a secret unintentionally', 'free a trapped animal', 'cause an argument', 'spend money carelessly'], ans: 0, exp: 'This common idiom means disclosing a secret by mistake.' },
+      // Mathematics
+      { id: 'mth1', exam: 'JAMB', subject: 'Mathematics', topic: 'Algebra', diff: 'Easy', badge: 'PEAK Original Practice', q: 'Solve for x: 3x − 7 = 14', opts: ['7', '5', '6', '9'], ans: 0, exp: '3x = 14 + 7 = 21. Dividing both sides by 3 gives x = 7.' },
+      { id: 'mth2', exam: 'JAMB', subject: 'Mathematics', topic: 'Geometry', diff: 'Easy', badge: 'Official Syllabus Concept', q: 'What is the sum of interior angles of a pentagon?', opts: ['540°', '360°', '720°', '180°'], ans: 0, exp: 'Formula: (n − 2) × 180°. For n = 5: 3 × 180° = 540°.' },
+      { id: 'mth3', exam: 'JAMB', subject: 'Mathematics', topic: 'Probability', diff: 'Medium', badge: 'PEAK Original Practice', q: 'A fair six-sided die is rolled once. What is the probability of getting an even number?', opts: ['1/2', '1/3', '1/6', '2/3'], ans: 0, exp: 'Even numbers are {2, 4, 6} -> 3 out of 6 outcomes = 3/6 = 1/2.' },
+      // Physics
+      { id: 'phy1', exam: 'JAMB', subject: 'Physics', topic: 'Mechanics', diff: 'Easy', badge: 'Official Syllabus Concept', q: 'A body of mass 4 kg accelerates at 3 m/s². Calculate the net force acting on it.', opts: ['12 N', '7 N', '1.33 N', '24 N'], ans: 0, exp: 'By Newton’s second law, F = m × a = 4 × 3 = 12 N.' },
+      { id: 'phy2', exam: 'JAMB', subject: 'Physics', topic: 'Electricity', diff: 'Medium', badge: 'PEAK Original Practice', q: 'What is the current flowing through a 10 Ω resistor connected to a 20 V supply?', opts: ['2 A', '0.5 A', '200 A', '10 A'], ans: 0, exp: 'By Ohm’s law, I = V / R = 20 / 10 = 2 A.' },
+      // Chemistry
+      { id: 'chm1', exam: 'JAMB', subject: 'Chemistry', topic: 'Atomic Structure', diff: 'Easy', badge: 'Official Syllabus Concept', q: 'Which subatomic particle carries a negative electrical charge?', opts: ['Electron', 'Proton', 'Neutron', 'Positron'], ans: 0, exp: 'Electrons carry a −1 charge and orbit the atomic nucleus.' },
+      { id: 'chm2', exam: 'JAMB', subject: 'Chemistry', topic: 'Acids & Bases', diff: 'Easy', badge: 'PEAK Original Practice', q: 'A solution with a pH of 2 is classified as:', opts: ['Strongly acidic', 'Neutral', 'Weakly alkaline', 'Strongly alkaline'], ans: 0, exp: 'pH below 7 is acidic; pH 2 indicates a strong acid.' },
+      // Biology
+      { id: 'bio1', exam: 'JAMB', subject: 'Biology', topic: 'Cell Structure', diff: 'Easy', badge: 'Official Syllabus Concept', q: 'Which organelle is responsible for producing ATP during cellular respiration?', opts: ['Mitochondrion', 'Ribosome', 'Chloroplast', 'Golgi apparatus'], ans: 0, exp: 'Mitochondria are the site of aerobic respiration and ATP synthesis.' },
+      { id: 'bio2', exam: 'JAMB', subject: 'Biology', topic: 'Genetics', diff: 'Medium', badge: 'PEAK Original Practice', q: 'The physical appearance of an organism resulting from its genotype is called its:', opts: ['Phenotype', 'Allele', 'Chromosome', 'Locus'], ans: 0, exp: 'Phenotype refers to observable traits expressed by the genotype.' },
+      // Economics
+      { id: 'eco1', exam: 'JAMB', subject: 'Economics', topic: 'Demand & Supply', diff: 'Easy', badge: 'Official Syllabus Concept', q: 'Holding other factors constant, an increase in price leads to a fall in quantity demanded. This is the:', opts: ['Law of Demand', 'Law of Supply', 'Price Elasticity', 'Inflation'], ans: 0, exp: 'The law of demand expresses an inverse relationship between price and quantity demanded.' },
+      // Government
+      { id: 'gov1', exam: 'JAMB', subject: 'Government', topic: 'Organs of Government', diff: 'Easy', badge: 'Official Syllabus Concept', q: 'Which arm of government is primarily responsible for making laws?', opts: ['Legislature', 'Executive', 'Judiciary', 'Civil Service'], ans: 0, exp: 'The Legislature enacts, amends, and repeals laws.' },
+      // Accounting
+      { id: 'acc1', exam: 'JAMB', subject: 'Accounting', topic: 'Double Entry', diff: 'Easy', badge: 'Official Syllabus Concept', q: 'In double-entry bookkeeping, every debit entry must have a corresponding:', opts: ['Credit entry', 'Asset entry', 'Capital entry', 'Expense entry'], ans: 0, exp: 'The dual aspect principle requires equal debit and credit entries.' },
+      // Literature
+      { id: 'lit1', exam: 'JAMB', subject: 'Literature in English', topic: 'Literary Devices', diff: 'Easy', badge: 'PEAK Practice', q: '"The wind whispered gently through the palm trees" is an example of:', opts: ['Personification', 'Simile', 'Hyperbole', 'Oxymoron'], ans: 0, exp: 'Giving a human quality ("whispered") to wind is personification.' },
+      // Core / Cross-Cutting
+      { id: 'civ1', exam: 'WAEC', subject: 'Civic Education', topic: 'Rule of Law', diff: 'Easy', badge: 'PEAK Practice', q: 'The supremacy of the law over every citizen and leader is known as:', opts: ['Rule of Law', 'Separation of Powers', 'Checks and Balances', 'Franchise'], ans: 0, exp: 'Rule of law ensures no individual is above the law.' },
+      { id: 'cit1', exam: 'WAEC', subject: 'Citizenship & Heritage Studies', topic: 'National Heritage', diff: 'Easy', badge: 'PEAK Practice', q: 'Which of the following is an example of Nigeria’s tangible cultural heritage?', opts: ['Benin Bronze sculptures', 'Oral folktales', 'Traditional songs', 'Proverbs'], ans: 0, exp: 'Benin Bronzes are physical artifacts, making them tangible heritage.' },
+      { id: 'dig1', exam: 'JAMB', subject: 'Digital Technologies / Computer Studies', topic: 'Computing Basics', diff: 'Easy', badge: 'PEAK Practice', q: 'Which memory is volatile and loses its data when power is turned off?', opts: ['RAM', 'ROM', 'Hard Disk', 'SSD'], ans: 0, exp: 'Random Access Memory (RAM) is temporary, volatile memory.' },
+      // Expanded Science & Technology
+      { id: 'fmth1', exam: 'JAMB', subject: 'Further Mathematics', topic: 'Calculus', diff: 'Medium', badge: 'PEAK Practice', q: 'What is the derivative of y = 3x² with respect to x?', opts: ['6x', '3x', 'x²', '6'], ans: 0, exp: 'Using the power rule d/dx(axⁿ) = anxⁿ⁻¹, d/dx(3x²) = 6x.' },
+      { id: 'agr1', exam: 'JAMB', subject: 'Agricultural Science', topic: 'Soil Science', diff: 'Easy', badge: 'PEAK Practice', q: 'Which soil type holds the most water and drains most slowly?', opts: ['Clay soil', 'Sandy soil', 'Loamy soil', 'Gravel'], ans: 0, exp: 'Clay particles are very fine, giving clay high water-retention capacity.' },
+      { id: 'geo1', exam: 'JAMB', subject: 'Geography', topic: 'Earth Movements', diff: 'Easy', badge: 'PEAK Practice', q: 'The rotation of the Earth on its axis causes:', opts: ['Day and night', 'Seasons', 'Eclipses', 'Earthquakes'], ans: 0, exp: 'One full rotation every 24 hours alternates day and night.' },
+      { id: 'td1', exam: 'WAEC', subject: 'Technical Drawing', topic: 'Orthographic Projection', diff: 'Medium', badge: 'PEAK Practice', q: 'In first-angle orthographic projection, the plan view is drawn:', opts: ['Below the front elevation', 'Above the front elevation', 'To the far right only', 'Behind the side view'], ans: 0, exp: 'In first-angle projection, top (plan) view appears beneath the front elevation.' },
+      { id: 'he1', exam: 'WAEC', subject: 'Health Education', topic: 'Nutrition', diff: 'Easy', badge: 'PEAK Practice', q: 'Which vitamin is primarily synthesized when human skin is exposed to sunlight?', opts: ['Vitamin D', 'Vitamin C', 'Vitamin A', 'Vitamin K'], ans: 0, exp: 'Sunlight triggers Vitamin D production in the skin.' },
+      { id: 'fn1', exam: 'WAEC', subject: 'Foods & Nutrition', topic: 'Food Preservation', diff: 'Easy', badge: 'PEAK Practice', q: 'Which method preserves food by removing moisture?', opts: ['Drying / dehydration', 'Freezing', 'Pasteurization', 'Boiling'], ans: 0, exp: 'Removing water prevents bacteria and mold from growing.' },
+      { id: 'dp1', exam: 'WAEC', subject: 'Data Processing', topic: 'Databases', diff: 'Easy', badge: 'PEAK Practice', q: 'A field that uniquely identifies each record in a database table is a:', opts: ['Primary key', 'Foreign key', 'Text field', 'Query'], ans: 0, exp: 'A primary key guarantees each row in a table is uniquely identifiable.' },
+      // Expanded Commercial / Business
+      { id: 'mkt1', exam: 'WAEC', subject: 'Marketing', topic: 'Marketing Mix', diff: 'Easy', badge: 'PEAK Practice', q: 'Which of the following is NOT one of the 4 Ps of marketing?', opts: ['Profit', 'Product', 'Price', 'Promotion'], ans: 0, exp: 'The 4 Ps are Product, Price, Place, and Promotion.' },
+      { id: 'ins1', exam: 'WAEC', subject: 'Insurance', topic: 'Principles', diff: 'Medium', badge: 'PEAK Practice', q: 'Restoring the insured to the same financial position as before a loss is the principle of:', opts: ['Indemnity', 'Utmost good faith', 'Proximate cause', 'Subrogation'], ans: 0, exp: 'Indemnity prevents profit from loss by compensating actual value.' },
+      { id: 'op1', exam: 'NECO', subject: 'Office Practice', topic: 'Filing Systems', diff: 'Easy', badge: 'PEAK Practice', q: 'Arranging office documents in A–Z order is called:', opts: ['Alphabetical filing', 'Numerical filing', 'Chronological filing', 'Subject filing'], ans: 0, exp: 'Alphabetical filing organizes files by name from A to Z.' },
+      { id: 'sm1', exam: 'NECO', subject: 'Store Management', topic: 'Inventory', diff: 'Easy', badge: 'PEAK Practice', q: 'The method where the oldest stock is issued first is:', opts: ['FIFO', 'LIFO', 'AVCO', 'JIT'], ans: 0, exp: 'FIFO stands for First-In, First-Out.' },
+      { id: 'bk1', exam: 'WAEC', subject: 'Book Keeping', topic: 'Books of Original Entry', diff: 'Easy', badge: 'PEAK Practice', q: 'Cash receipts and cash payments are recorded in the:', opts: ['Cash book', 'Sales journal', 'Purchases journal', 'Balance sheet'], ans: 0, exp: 'The cash book records all cash and bank transactions.' },
+      // Expanded Arts & Humanities
+      { id: 'crs2', exam: 'JAMB', subject: 'Christian Religious Studies (CRS)', topic: 'Biblical Teachings', diff: 'Easy', badge: 'PEAK Practice', q: 'According to the Gospels, the greatest commandment emphasizes love for God and:', opts: ['One’s neighbour', 'Wealth', 'Political power', 'Fame'], ans: 0, exp: 'Jesus summarized the law as loving God and loving your neighbour.' },
+      { id: 'is1', exam: 'JAMB', subject: 'Islamic Studies (IS)', topic: 'Pillars of Islam', diff: 'Easy', badge: 'PEAK Practice', q: 'Which Pillar of Islam involves obligatory annual charity to the needy?', opts: ['Zakah', 'Sawm', 'Salat', 'Hajj'], ans: 0, exp: 'Zakah is the obligatory alms-giving to support those in need.' },
+      { id: 'his1', exam: 'JAMB', subject: 'Nigerian History', topic: 'Independence', diff: 'Easy', badge: 'PEAK Practice', q: 'In what year did Nigeria gain independence from British colonial rule?', opts: ['1960', '1957', '1963', '1966'], ans: 0, exp: 'Nigeria became independent on October 1, 1960.' },
+      { id: 'va1', exam: 'WAEC', subject: 'Visual Arts / Fine Arts', topic: 'Colour Theory', diff: 'Easy', badge: 'PEAK Practice', q: 'Which three colours are primary colours in pigment?', opts: ['Red, Yellow, Blue', 'Green, Orange, Purple', 'Black, White, Grey', 'Red, Green, Blue'], ans: 0, exp: 'In painting/pigment, red, yellow, and blue are the primary colours.' },
+      { id: 'mus1', exam: 'JAMB', subject: 'Music', topic: 'Notation', diff: 'Easy', badge: 'PEAK Practice', q: 'How many lines make up a standard musical staff (stave)?', opts: ['5', '4', '6', '7'], ans: 0, exp: 'A standard musical stave consists of 5 horizontal lines and 4 spaces.' },
+      { id: 'hm1', exam: 'WAEC', subject: 'Home Management', topic: 'Budgeting', diff: 'Easy', badge: 'PEAK Practice', q: 'Planning how to allocate family income across needs and savings is:', opts: ['Budgeting', 'Borrowing', 'Bartering', 'Advertising'], ans: 0, exp: 'Budgeting helps households manage income responsibly.' },
+      { id: 'cc1', exam: 'WAEC', subject: 'Catering Craft', topic: 'Hygiene', diff: 'Easy', badge: 'PEAK Practice', q: 'The most important habit to prevent cross-contamination in the kitchen is:', opts: ['Regular handwashing', 'Using loud timers', 'Dimming lights', 'Covering windows'], ans: 0, exp: 'Proper handwashing stops harmful bacteria from spreading to food.' },
+      // Languages
+      { id: 'hau1', exam: 'JAMB', subject: 'Hausa', topic: 'Vocabulary', diff: 'Easy', badge: 'PEAK Practice', q: 'What does the Hausa greeting "Sannu" generally mean?', opts: ['Hello / Well done', 'Goodbye', 'Thank you', 'Good night'], ans: 0, exp: '"Sannu" is a common polite greeting meaning hello or well done.' },
+      { id: 'igb1', exam: 'JAMB', subject: 'Igbo', topic: 'Vocabulary', diff: 'Easy', badge: 'PEAK Practice', q: 'What does the Igbo expression "Ndewo" mean?', opts: ['Hello / Welcome', 'No', 'Tomorrow', 'Sleep'], ans: 0, exp: '"Ndewo" is a warm Igbo greeting meaning hello or well done.' },
+      { id: 'yor1', exam: 'JAMB', subject: 'Yoruba', topic: 'Vocabulary', diff: 'Easy', badge: 'PEAK Practice', q: 'What does the Yoruba greeting "Ẹ káàárọ̀" mean?', opts: ['Good morning', 'Good afternoon', 'Good evening', 'Thank you'], ans: 0, exp: '"Ẹ káàárọ̀" is the respectful Yoruba greeting for good morning.' },
+      { id: 'fre1', exam: 'JAMB', subject: 'French', topic: 'Basic Expressions', diff: 'Easy', badge: 'PEAK Practice', q: 'How do you say "Thank you very much" in French?', opts: ['Merci beaucoup', 'Bonjour', 'Au revoir', 'S’il vous plaît'], ans: 0, exp: '"Merci beaucoup" means thank you very much.' },
+      { id: 'ara1', exam: 'JAMB', subject: 'Arabic', topic: 'Greetings', diff: 'Easy', badge: 'PEAK Practice', q: 'What does the Arabic phrase "Shukran" mean?', opts: ['Thank you', 'Welcome', 'Peace', 'Yes'], ans: 0, exp: '"Shukran" means thank you in Arabic.' },
+      // Trade Subjects
+      { id: 'ah1', exam: 'WAEC', subject: 'Animal Husbandry / Livestock Farming', topic: 'Ruminants', diff: 'Easy', badge: 'PEAK Practice', q: 'Which farm animal is a ruminant with a four-chambered stomach?', opts: ['Cattle', 'Pig', 'Chicken', 'Rabbit'], ans: 0, exp: 'Cattle, goats, and sheep are ruminants that chew the cud.' },
+      { id: 'fsh1', exam: 'WAEC', subject: 'Fisheries', topic: 'Aquaculture', diff: 'Easy', badge: 'PEAK Practice', q: 'Which fish species is most commonly farmed in Nigerian ponds?', opts: ['Catfish (Clarias)', 'Salmon', 'Cod', 'Mackerel'], ans: 0, exp: 'Catfish and tilapia are the most widely cultured species in Nigeria.' },
+      { id: 'sol1', exam: 'WAEC', subject: 'Solar Photovoltaic Installation', topic: 'PV Systems', diff: 'Easy', badge: 'PEAK Practice', q: 'Which device converts DC power from solar panels into AC power for home appliances?', opts: ['Inverter', 'Charge controller', 'Battery', 'Breaker'], ans: 0, exp: 'An inverter converts Direct Current (DC) into Alternating Current (AC).' },
+      { id: 'fash1', exam: 'WAEC', subject: 'Fashion Design & Garment Making', topic: 'Tools', diff: 'Easy', badge: 'PEAK Practice', q: 'Which tool is used to take body measurements accurately before cutting fabric?', opts: ['Tape measure', 'Thimble', 'Pinking shears', 'Seam ripper'], ans: 0, exp: 'A flexible tape measure captures bust, waist, hip, and length measurements.' },
+      { id: 'gsm1', exam: 'WAEC', subject: 'Computer Hardware & GSM Repairs', topic: 'Power Safety', diff: 'Easy', badge: 'PEAK Practice', q: 'What should you always do first before opening a phone or desktop chassis for repair?', opts: ['Disconnect power / battery', 'Heat the screen', 'Update apps', 'Increase brightness'], ans: 0, exp: 'Disconnecting power prevents short circuits and electrical hazards.' },
+      { id: 'bty1', exam: 'WAEC', subject: 'Beauty & Cosmetology', topic: 'Sanitation', diff: 'Easy', badge: 'PEAK Practice', q: 'Why must combs and clippers be disinfected between clients?', opts: ['To prevent spread of infections', 'To make them heavier', 'To change hair colour', 'To slow drying'], ans: 0, exp: 'Sanitation prevents bacterial and fungal scalp or skin infections.' },
+    ];
+
+    // Concise official-syllabus notes across ALL subject groups
+    const LESSONS = [
+      // Core
+      { id: 'les-eng-concord', subject: 'Use of English / English Language', group: 'Core', topic: 'Concord (Subject-Verb Agreement)', explanation: 'Concord ensures that the verb agrees with its subject in number and person.', definition: 'Concord: Grammatical agreement between subject and verb.', example: '"Neither the teacher nor the students ARE late."', summary: 'Ignore intervening phrases like "along with" when identifying the true subject.', diagram: '<svg viewBox="0 0 320 70" class="w-full max-w-xs h-auto"><rect x="8" y="16" width="110" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="63" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#0c4a6e">Singular Subject</text><path d="M122 34h74" stroke="#0284c7" stroke-width="2"/><rect x="200" y="16" width="110" height="36" rx="8" fill="#f0f9ff" stroke="#0ea5e9"/><text x="255" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">Singular Verb (-s)</text></svg>' },
+      { id: 'les-mth-alg', subject: 'General Mathematics', group: 'Core', topic: 'Linear Equations & Graphs', explanation: 'A linear equation has the highest power of the variable equal to 1: ax + b = c.', definition: 'Slope-Intercept Form: y = mx + c.', example: '3x − 7 = 14 → 3x = 21 → x = 7.', summary: 'Apply the same inverse operation to both sides to isolate x.', diagram: '' },
+      { id: 'les-civ-law', subject: 'Civic Education', group: 'Core', topic: 'Rule of Law & Human Rights', explanation: 'Everyone is equal before the law regardless of status or wealth.', definition: 'Supremacy of law over arbitrary power.', example: 'Independent courts protect citizens from unlawful detention.', summary: 'Equality, supremacy, and fundamental rights are the pillars.', diagram: '' },
+      { id: 'les-cit-her', subject: 'Citizenship & Heritage Studies', group: 'Core', topic: 'Nigerian Cultural Heritage', explanation: 'Covers tangible artifacts (bronzes, monuments) and intangible traditions (languages, festivals).', definition: 'Heritage passed down across generations.', example: 'Benin Bronzes, Durbar festival, New Yam festival.', summary: 'Preserving heritage builds national identity and unity.', diagram: '' },
+      { id: 'les-dig-comp', subject: 'Digital Technologies / Computer Studies', group: 'Core', topic: 'Hardware, Software & Memory', explanation: 'Computers process data using CPU, RAM (volatile), and ROM/storage (non-volatile).', definition: 'RAM loses data on power-off; ROM retains startup instructions.', example: 'Saving a document writes it from RAM to SSD/HDD.', summary: 'Input → Process → Output → Storage.', diagram: '' },
+      // Science
+      { id: 'les-phy-newt', subject: 'Physics', group: 'Science', topic: 'Newton’s Laws of Motion', explanation: 'Describes how forces govern motion and momentum.', definition: 'F = ma (measured in Newtons).', example: '4 kg × 3 m/s² = 12 N.', summary: '1st: Inertia; 2nd: F = ma; 3rd: Action-Reaction.', diagram: '' },
+      { id: 'les-chm-atom', subject: 'Chemistry', group: 'Science', topic: 'Atomic Structure & pH Scale', explanation: 'Atoms contain protons (+), neutrons (0), and electrons (−).', definition: 'pH < 7 acidic, pH = 7 neutral, pH > 7 alkaline.', example: 'Lemon juice (~pH 2) is strongly acidic.', summary: 'Valence electrons drive chemical bonding.', diagram: '' },
+      { id: 'les-bio-cell', subject: 'Biology', group: 'Science', topic: 'Cell Structure & Genetics', explanation: 'Cells are the basic unit of life; traits are passed via genes.', definition: 'Genotype = genetic makeup; Phenotype = observable trait.', example: 'Mitochondria produce ATP energy.', summary: 'Know plant vs animal cell differences.', diagram: '' },
+      { id: 'les-fmth-calc', subject: 'Further Mathematics', group: 'Science', topic: 'Differentiation Basics', explanation: 'Measures instantaneous rate of change (gradient of a curve).', definition: 'd/dx(axⁿ) = anxⁿ⁻¹.', example: 'd/dx(3x²) = 6x.', summary: 'Practice power, product, and chain rules.', diagram: '' },
+      { id: 'les-agr-soil', subject: 'Agricultural Science', group: 'Science', topic: 'Soil Types & Crop Production', explanation: 'Loamy soil balances drainage and nutrients best for most crops.', definition: 'Clay holds most water; sand drains fastest.', example: 'Crop rotation helps restore soil nitrogen.', summary: 'Manage soil fertility, pests, and irrigation.', diagram: '' },
+      { id: 'les-geo-earth', subject: 'Geography', group: 'Science', topic: 'Rotation & Revolution of Earth', explanation: 'Rotation causes day/night (24 hrs); revolution causes seasons (365¼ days).', definition: 'Axis tilt is 23.5°.', example: 'Time zones change every 15° of longitude.', summary: 'Link latitude/longitude to climate and time.', diagram: '' },
+      { id: 'les-td-ortho', subject: 'Technical Drawing', group: 'Science', topic: 'Orthographic Projection', explanation: 'Represents 3D objects in 2D front, side, and plan views.', definition: 'First-angle: plan sits below front elevation.', example: 'Use hidden detail (dashed) lines for unseen edges.', summary: 'Keep projection lines faint and neatly aligned.', diagram: '' },
+      { id: 'les-he-nutr', subject: 'Health Education', group: 'Science', topic: 'Personal Hygiene & Nutrition', explanation: 'Balanced diet supplies carbohydrates, proteins, fats, vitamins, minerals, and water.', definition: 'Sunlight triggers Vitamin D synthesis.', example: 'Handwashing prevents diarrheal diseases.', summary: 'Preventive care reduces community disease burden.', diagram: '' },
+      { id: 'les-fn-pres', subject: 'Foods & Nutrition', group: 'Science', topic: 'Food Preservation Methods', explanation: 'Extends shelf life by stopping microbial growth.', definition: 'Drying, freezing, canning, salting, smoking.', example: 'Dehydrating removes water needed by bacteria.', summary: 'Store raw and cooked foods separately.', diagram: '' },
+      { id: 'les-dp-db', subject: 'Data Processing', group: 'Science', topic: 'Relational Databases', explanation: 'Organizes records in tables linked by keys.', definition: 'Primary key uniquely identifies every row.', example: 'Student ID prevents duplicate student entries.', summary: 'Use normalization to reduce redundancy.', diagram: '' },
+      // Commercial
+      { id: 'les-eco-dem', subject: 'Economics', group: 'Commercial', topic: 'Demand, Supply & Price', explanation: 'Market equilibrium occurs where quantity demanded equals quantity supplied.', definition: 'Law of Demand: higher price lowers quantity demanded.', example: 'Price ceiling below equilibrium creates shortage.', summary: 'Distinguish movement along vs shift of curve.', diagram: '' },
+      { id: 'les-acc-de', subject: 'Financial Accounting', group: 'Commercial', topic: 'Double Entry Principle', explanation: 'Every transaction affects two accounts equally (debit and credit).', definition: 'Assets = Capital + Liabilities.', example: 'Buying equipment for cash: Dr Equipment, Cr Cash.', summary: 'Trial balance checks arithmetic accuracy.', diagram: '' },
+      { id: 'les-com-aids', subject: 'Commerce', group: 'Commercial', topic: 'Trade & Aids to Trade', explanation: 'Covers home/foreign trade plus banking, insurance, transport, warehousing, advertising.', definition: 'Wholesalers bridge producers and retailers.', example: 'Insurance protects goods in transit.', summary: 'Aids remove barriers of place, time, and risk.', diagram: '' },
+      { id: 'les-mkt-4p', subject: 'Marketing', group: 'Commercial', topic: 'The Marketing Mix (4 Ps)', explanation: 'Product, Price, Place, and Promotion guide how goods reach customers.', definition: 'Target market = specific group of buyers.', example: 'Discount pricing attracts price-sensitive buyers.', summary: 'Align all 4 Ps with customer needs.', diagram: '' },
+      { id: 'les-ins-prin', subject: 'Insurance', group: 'Commercial', topic: 'Principles of Insurance', explanation: 'Includes utmost good faith, insurable interest, indemnity, proximate cause, and subrogation.', definition: 'Indemnity restores you without letting you profit from loss.', example: 'Disclosing pre-existing risks satisfies utmost good faith.', summary: 'Insurance transfers financial risk to an insurer.', diagram: '' },
+      { id: 'les-op-file', subject: 'Office Practice', group: 'Commercial', topic: 'Office Filing & Correspondence', explanation: 'Good filing ensures documents are secure and quickly retrievable.', definition: 'Alphabetical, numerical, geographical, chronological.', example: 'A–Z filing works well for client folders.', summary: 'Keep incoming and outgoing mail registers updated.', diagram: '' },
+      { id: 'les-sm-inv', subject: 'Store Management', group: 'Commercial', topic: 'Inventory Control (FIFO & LIFO)', explanation: 'Tracks stock levels to avoid shortages or spoilage.', definition: 'FIFO: First-In, First-Out.', example: 'Issue older perishable items before newer stock.', summary: 'Conduct regular stock-taking audits.', diagram: '' },
+      { id: 'les-bk-cash', subject: 'Book Keeping', group: 'Commercial', topic: 'Books of Original Entry', explanation: 'Transactions are first recorded in journals and the cash book.', definition: 'Cash book records cash and bank receipts/payments.', example: 'Credit sales go into the Sales Day Book.', summary: 'Post accurately to ledger accounts.', diagram: '' },
+      // Arts
+      { id: 'les-lit-dev', subject: 'Literature in English', group: 'Arts', topic: 'Figures of Speech & Genres', explanation: 'Covers prose, drama, poetry, and literary devices.', definition: 'Personification gives human traits to non-human things.', example: '"The wind whispered" = personification.', summary: 'Focus on theme, tone, mood, and characterization.', diagram: '' },
+      { id: 'les-gov-org', subject: 'Government', group: 'Arts', topic: 'Arms of Government & Federalism', explanation: 'Legislature makes laws, Executive implements, Judiciary interprets.', definition: 'Separation of powers prevents abuse of authority.', example: 'Nigeria practises a federal system of government.', summary: 'Review constitutions and electoral bodies.', diagram: '' },
+      { id: 'les-crs-eth', subject: 'Christian Religious Studies (CRS)', group: 'Arts', topic: 'Core Moral Teachings', explanation: 'Highlights faith, obedience, forgiveness, justice, and service.', definition: 'Love for God and neighbour summarizes the commandments.', example: 'Good Samaritan parable teaches selfless compassion.', summary: 'Link biblical events to daily moral lessons.', diagram: '' },
+      { id: 'les-is-pil', subject: 'Islamic Studies (IS)', group: 'Arts', topic: 'Five Pillars of Islam', explanation: 'Shahadah, Salat, Zakah, Sawm, and Hajj form the foundation of worship.', definition: 'Zakah is obligatory annual charity for the needy.', example: 'Sawm refers to fasting during Ramadan.', summary: 'Study pillars of Iman alongside daily ethics.', diagram: '' },
+      { id: 'les-his-ng', subject: 'Nigerian History', group: 'Arts', topic: 'Pre-Colonial to Independence', explanation: 'Covers empires (Sokoto, Benin, Oyo), colonial rule, and 1960 independence.', definition: 'Amalgamation of Northern and Southern protectorates occurred in 1914.', example: 'Independence achieved October 1, 1960.', summary: 'Know key dates and nationalist leaders.', diagram: '' },
+      { id: 'les-va-col', subject: 'Visual Arts / Fine Arts', group: 'Arts', topic: 'Elements of Art & Colour Theory', explanation: 'Primary pigment colours: Red, Yellow, Blue.', definition: 'Mixing two primaries produces secondary colours (Green, Orange, Purple).', example: 'Blue + Yellow = Green.', summary: 'Practise shading, perspective, and balance.', diagram: '' },
+      { id: 'les-mus-not', subject: 'Music', group: 'Arts', topic: 'Staff Notation & Rhythm', explanation: 'A musical staff has 5 lines and 4 spaces.', definition: 'Treble and bass clefs assign pitch names.', example: '4/4 time has four quarter-note beats per bar.', summary: 'Combine theory with listening skills.', diagram: '' },
+      { id: 'les-hm-bud', subject: 'Home Management', group: 'Arts', topic: 'Family Budgeting & Resource Care', explanation: 'Balancing needs, wants, and savings maintains household stability.', definition: 'Budget = written plan for income and expenses.', example: 'Prioritize food, shelter, and education first.', summary: 'Track spending against your monthly plan.', diagram: '' },
+      { id: 'les-cc-hyg', subject: 'Catering Craft', group: 'Arts', topic: 'Kitchen Hygiene & Food Safety', explanation: 'Prevents foodborne illness through cleanliness and temperature control.', definition: 'Cross-contamination occurs when bacteria spread between foods.', example: 'Use separate chopping boards for raw meat and vegetables.', summary: 'Wash hands frequently and keep surfaces sanitized.', diagram: '' },
+      // Languages
+      { id: 'les-hau', subject: 'Hausa', group: 'Languages', topic: 'Greetings & Basic Grammar', explanation: 'Polite greetings reflect respect for time of day and elders.', definition: '"Sannu" = Hello / Well done.', example: '"Ina kwana?" = Good morning.', summary: 'Practise reading short passages and proverbs.', diagram: '' },
+      { id: 'les-igb', subject: 'Igbo', group: 'Languages', topic: 'Greetings & Basic Grammar', explanation: 'Tone marks distinguish meanings in Igbo words.', definition: '"Ndewo" = Hello / Welcome.', example: '"Ụtụtụ ọma" = Good morning.', summary: 'Focus on vowel harmony and idioms.', diagram: '' },
+      { id: 'les-yor', subject: 'Yoruba', group: 'Languages', topic: 'Greetings & Tone Marks', explanation: 'Yoruba uses three tones: high (´), mid, and low (`).', definition: '"Ẹ káàárọ̀" = Good morning.', example: '"Ẹ ṣé" = Thank you.', summary: 'Tone changes can completely change a word’s meaning.', diagram: '' },
+      { id: 'les-fre', subject: 'French', group: 'Languages', topic: 'Everyday Expressions & Verbs', explanation: 'Master common greetings, numbers, and present-tense verbs.', definition: '"Merci beaucoup" = Thank you very much.', example: '"Comment ça va?" = How are you?', summary: 'Learn noun genders (le / la).', diagram: '' },
+      { id: 'les-ara', subject: 'Arabic', group: 'Languages', topic: 'Common Phrases & Reading', explanation: 'Written right-to-left with clear vowel diacritics.', definition: '"Shukran" = Thank you.', example: '"As-salamu alaykum" = Peace be upon you.', summary: 'Practise root-letter vocabulary daily.', diagram: '' },
+      // Trade Subjects
+      { id: 'les-ah', subject: 'Animal Husbandry / Livestock Farming', group: 'Trade', topic: 'Ruminant & Poultry Care', explanation: 'Proper housing, feeding, and vaccination maximize livestock yield.', definition: 'Ruminants (cattle, sheep, goats) have four-chambered stomachs.', example: 'Clean water prevents poultry disease outbreaks.', summary: 'Keep vaccination and feeding logs.', diagram: '' },
+      { id: 'les-fsh', subject: 'Fisheries', group: 'Trade', topic: 'Pond Management & Water Quality', explanation: 'Catfish and tilapia thrive in well-oxygenated, clean ponds.', definition: 'Aquaculture = controlled farming of aquatic organisms.', example: 'Change murky pond water regularly to keep oxygen high.', summary: 'Avoid overfeeding to protect water quality.', diagram: '' },
+      { id: 'les-sol', subject: 'Solar Photovoltaic Installation', group: 'Trade', topic: 'PV Components & Sizing', explanation: 'Core parts: solar panels, charge controller, battery bank, inverter, and breakers.', definition: 'Inverter converts DC power to usable AC power.', example: 'Charge controller prevents battery overcharging.', summary: 'Always follow electrical safety and earthing rules.', diagram: '' },
+      { id: 'les-fash', subject: 'Fashion Design & Garment Making', group: 'Trade', topic: 'Measurements & Pattern Drafting', explanation: 'Accurate body measurements are essential for well-fitting garments.', definition: 'Tape measure captures bust, waist, hip, and sleeve lengths.', example: 'Always add seam allowance before cutting fabric.', summary: 'Test fits early before final stitching.', diagram: '' },
+      { id: 'les-gsm', subject: 'Computer Hardware & GSM Repairs', group: 'Trade', topic: 'Troubleshooting & ESD Safety', explanation: 'Diagnose power, display, and software faults systematically.', definition: 'Disconnect battery/power before opening any device.', example: 'Use anti-static wrist straps around motherboards.', summary: 'Document fault symptoms before replacing parts.', diagram: '' },
+      { id: 'les-bty', subject: 'Beauty & Cosmetology', group: 'Trade', topic: 'Client Hygiene & Sanitation', explanation: 'Disinfecting tools protects both clients and practitioners.', definition: 'Sterilization eliminates germs on combs, clippers, and brushes.', example: 'Use fresh towels for every client.', summary: 'Check for allergies before applying products.', diagram: '' },
+    ];
+
+    const THEORY_PROMPTS = {
+      WAEC: [
+        { q: '1. Explain three functions of the Legislature in a democratic state.', rubric: ['Law-making / enactment', 'Approval of budgets & finance', 'Oversight of the Executive arm'] },
+        { q: '2. State Newton’s Second Law of Motion and derive F = ma.', rubric: ['Rate of change of momentum is proportional to applied force', 'F ∝ (mv − mu)/t', 'F = ma in SI units'] },
+      ],
+      NECO: [
+        { q: '1. Define the Law of Demand and list two factors that can cause a shift in demand.', rubric: ['Inverse relationship between price and quantity demanded (ceteris paribus)', 'Consumer income', 'Prices of related goods / tastes'] },
+        { q: '2. Explain the difference between genotype and phenotype with an example.', rubric: ['Genotype: genetic makeup (e.g., Tt)', 'Phenotype: observable physical trait (e.g., tall)'] },
+      ]
+    };
+
+    // =========================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================
+    const STORE_KEY = 'peak_platform_state_v1';
+    const defaultState = {
+      targetExam: 'JAMB UTME',
+      targetDate: '2027-03-15',
+      lessonStatus: {}, // id -> 'Not Started' | 'In Progress' | 'Mastered'
+      offlineLessons: {},
+      watchedVideos: [],
+      attempts: [], // { date, exam, mode, score400, pct, correct, total, subjectBreakdown, details }
+      tasks: [
+        { id: 't1', text: 'Complete Use of English Concord lesson', done: false },
+        { id: 't2', text: 'Take a Quick JAMB UTME CBT Mock', done: false },
+        { id: 't3', text: 'Watch 1 verified YouTube Mathematics tutorial', done: false },
+      ],
+      streak: 1,
+      lastActiveDate: new Date().toISOString().slice(0, 10),
+    };
+
+    let state = loadLocalState();
+    let currentUser = null;
+    let db = null, auth = null, appId = typeof __app_id !== 'undefined' ? __app_id : 'peak-app';
+    let selectedJambElectives = [];
+    let jambGroupFilter = 'All';
+    let jambSearchTerm = '';
+    let learnGroupFilter = 'All';
+    let learnSearchTerm = '';
+    let activeExamSession = null;
+    let timerInterval = null;
+    let pendingExamConfig = null;
+    let activeTheoryPaper = null;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    async function saveState() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastActiveDate !== today) {
+        const diff = (new Date(today) - new Date(state.lastActiveDate)) / 86400000;
+        state.streak = diff === 1 ? state.streak + 1 : 1;
+        state.lastActiveDate = today;
+      }
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+      if (db && currentUser && !currentUser.isAnonymous) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'peakState'), { json: JSON.stringify(state), updatedAt: new Date().toISOString() });
+        } catch {}
+      }
+    }
+
+    // Initialize Firebase if environment config is present
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined') return;
+        const app = initializeApp(JSON.parse(__firebase_config));
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+        } else {
+          await signInAnonymously(auth).catch(() => {});
+        }
+        onAuthStateChanged(auth, async (user) => {
+          currentUser = user;
+          updateUserUI();
+          if (user && !user.isAnonymous && db) {
+            try {
+              const snap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'peakState'));
+              if (snap.exists() && snap.data().json) {
+                state = { ...structuredClone(defaultState), ...JSON.parse(snap.data().json) };
+                renderAll();
+              }
+            } catch {}
+          }
+        });
+      } catch {}
+    }
+
+    // =========================================================
+    // UI HELPERS
+    // =========================================================
+    const $ = (id) => document.getElementById(id);
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      $('confirmTitle').textContent = title;
+      $('confirmMessage').textContent = message;
+      $('confirmModal').classList.remove('hidden');
+      $('confirmOkBtn').onclick = () => { $('confirmModal').classList.add('hidden'); onConfirm(); };
+      $('confirmCancelBtn').onclick = () => $('confirmModal').classList.add('hidden');
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.app-view').forEach((v) => v.classList.add('hidden'));
+      $('view-' + viewName)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-link').forEach((b) => {
+        const active = b.dataset.nav === viewName;
+        b.className = active
+          ? 'nav-link px-3 py-2 rounded-lg text-peak-700 bg-peak-50 font-semibold'
+          : 'nav-link px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100';
+      });
+      document.querySelectorAll('.mob-nav').forEach((b) => {
+        b.classList.toggle('text-peak-600', b.dataset.nav === viewName);
+        b.classList.toggle('text-slate-500', b.dataset.nav !== viewName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (viewName === 'analytics') renderAnalytics();
+      if (viewName === 'dashboard') renderDashboard();
+    }
+
+    document.querySelectorAll('[data-nav]').forEach((el) => el.addEventListener('click', () => switchView(el.dataset.nav)));
+    document.querySelectorAll('[data-goto-exam]').forEach((el) => el.addEventListener('click', () => {
+      switchView('exams');
+      selectExamSetupTab(el.dataset.gotoExam);
+    }));
+
+    function updateUserUI() {
+      const isNamed = currentUser && !currentUser.isAnonymous && currentUser.email;
+      const name = isNamed ? (currentUser.displayName || currentUser.email.split('@')[0]) : 'Guest Student';
+      const initial = name.charAt(0).toUpperCase();
+      $('headerAvatar').textContent = initial;
+      $('headerUserName').textContent = isNamed ? name : 'Guest';
+      $('dashWelcomeName').textContent = name;
+      $('profAvatar').textContent = initial;
+      $('profName').textContent = name;
+      $('profEmail').textContent = isNamed ? currentUser.email : 'Guest Mode — progress saved on this device';
+      $('profLogoutBtn').classList.toggle('hidden', !isNamed);
+      $('profAuthActionBtn').classList.toggle('hidden', isNamed);
+    }
+
+    // Auth modal wiring
+    $('profileBtn').addEventListener('click', () => switchView('profile'));
+    $('profAuthActionBtn').addEventListener('click', () => $('authModal').classList.remove('hidden'));
+    $('closeAuthModal').addEventListener('click', () => $('authModal').classList.add('hidden'));
+    $('guestContinueBtn').addEventListener('click', () => $('authModal').classList.add('hidden'));
+
+    document.querySelectorAll('.auth-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.auth-tab-btn').forEach((b) => b.className = 'auth-tab-btn py-2 rounded-lg text-slate-600');
+        btn.className = 'auth-tab-btn py-2 rounded-lg bg-white text-slate-900 shadow-sm';
+        ['login', 'register', 'reset'].forEach((t) => $(`${t}Form`).classList.toggle('hidden', t !== btn.dataset.authTab));
+        $('authError').classList.add('hidden');
+        $('authSuccess').classList.add('hidden');
+      });
+    });
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!auth) return showAuthMsg('error', 'Firebase Authentication is not configured in this environment.');
+      try {
+        await signInWithEmailAndPassword(auth, $('loginEmail').value, $('loginPassword').value);
+        $('authModal').classList.add('hidden');
+        toast('Signed in to PEAK!');
+      } catch (err) { showAuthMsg('error', err.message); }
+    });
+    $('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!auth) return showAuthMsg('error', 'Firebase Authentication is not configured in this environment.');
+      try {
+        await createUserWithEmailAndPassword(auth, $('regEmail').value, $('regPassword').value);
+        state.targetExam = $('regExam').value;
+        await saveState();
+        $('authModal').classList.add('hidden');
+        toast('Account created & synced!');
+      } catch (err) { showAuthMsg('error', err.message); }
+    });
+    $('resetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!auth) return showAuthMsg('error', 'Firebase Authentication is not configured in this environment.');
+      try {
+        await sendPasswordResetEmail(auth, $('resetEmail').value);
+        showAuthMsg('success', 'Password recovery link sent! Check your email.');
+      } catch (err) { showAuthMsg('error', err.message); }
+    });
+    $('profLogoutBtn').addEventListener('click', async () => {
+      if (auth) await signOut(auth);
+      toast('Signed out.');
+    });
+    function showAuthMsg(type, msg) {
+      const el = type === 'error' ? $('authError') : $('authSuccess');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    // =========================================================
+    // DASHBOARD
+    // =========================================================
+    function renderDashboard() {
+      $('dashTargetExam').textContent = state.targetExam;
+      const days = Math.max(0, Math.ceil((new Date(state.targetDate + 'T00:00:00') - new Date()) / 86400000));
+      $('dashCountdown').textContent = days;
+      $('dashStreak').textContent = state.streak;
+
+      const masteredCount = LESSONS.filter((l) => state.lessonStatus[l.id] === 'Mastered').length;
+      const pct = LESSONS.length ? Math.round((masteredCount / LESSONS.length) * 100) : 0;
+      $('kpiProgress').textContent = pct + '%';
+      $('kpiProgressBar').style.width = pct + '%';
+
+      let totQ = 0, totC = 0;
+      const topicStats = {};
+      state.attempts.forEach((a) => {
+        totQ += a.total; totC += a.correct;
+        (a.details || []).forEach((d) => {
+          const k = `${d.subject} — ${d.topic}`;
+          topicStats[k] = topicStats[k] || { c: 0, t: 0 };
+          topicStats[k].t++; if (d.ok) topicStats[k].c++;
+        });
+      });
+      $('kpiAttempted').textContent = totQ;
+      $('kpiAccuracy').textContent = (totQ ? Math.round((totC / totQ) * 100) : 0) + '%';
+      $('kpiExams').textContent = state.attempts.length;
+
+      $('dashRecentResults').innerHTML = state.attempts.length
+        ? state.attempts.slice(0, 3).map((a) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div><div class="font-semibold text-slate-900 text-xs">${a.exam} • ${a.mode}</div><div class="text-[11px] text-slate-500">${a.date}</div></div>
+            <div class="font-bold text-peak-700 text-sm">${a.score400 !== undefined ? a.score400 + '/400' : a.pct + '%'}</div>
+          </div>`).join('')
+        : '<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs">No mock examinations completed yet. Head to <strong>Exam Centre</strong> to take your first attempt!</div>';
+
+      const weak = Object.entries(topicStats).map(([k, v]) => ({ k, pct: Math.round((v.c / v.t) * 100) })).filter((x) => x.pct < 65);
+      $('dashRecommendations').innerHTML = weak.length
+        ? weak.slice(0, 3).map((w) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <span class="text-xs font-semibold text-rose-900">${w.k}</span>
+            <span class="text-xs font-bold text-rose-700">${w.pct}% accuracy</span>
+          </div>`).join('')
+        : '<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs">Complete a practice mock so PEAK can automatically detect your weakest topics.</div>';
+
+      $('dashVideoStrip').innerHTML = VERIFIED_VIDEOS.slice(0, 3).map((v) => videoCardHTML(v)).join('');
+      bindVideoButtons($('dashVideoStrip'));
+    }
+
+    // =========================================================
+    // EXAM CENTRE
+    // =========================================================
+    function selectExamSetupTab(tab) {
+      document.querySelectorAll('.exam-tab-btn').forEach((b) => {
+        b.className = b.dataset.examTab === tab
+          ? 'exam-tab-btn px-4 py-2 rounded-lg text-xs font-bold bg-peak-600 text-white'
+          : 'exam-tab-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50';
+      });
+      ['JAMB', 'WAEC', 'NECO'].forEach((t) => $(`exam-setup-${t}`).classList.toggle('hidden', t !== tab));
+    }
+    document.querySelectorAll('.exam-tab-btn').forEach((b) => b.addEventListener('click', () => selectExamSetupTab(b.dataset.examTab)));
+
+    function renderExamSetups() {
+      // JAMB Group Chips
+      const jChips = $('jambGroupChips');
+      if (jChips) {
+        jChips.innerHTML = SUBJECT_GROUPS.map((g) => `<button type="button" data-jgroup="${g}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${jambGroupFilter === g ? 'bg-peak-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${g}</button>`).join('');
+        jChips.querySelectorAll('[data-jgroup]').forEach((b) => b.addEventListener('click', () => { jambGroupFilter = b.dataset.jgroup; renderExamSetups(); }));
+      }
+      const jSearch = $('jambSubjectSearch');
+      if (jSearch && !jSearch.dataset.bound) {
+        jSearch.dataset.bound = '1';
+        jSearch.addEventListener('input', (e) => { jambSearchTerm = e.target.value.trim().toLowerCase(); renderExamSetups(); });
+      }
+
+      // JAMB Elective Grid (filterable by group + search)
+      const electives = SUBJECT_CATALOG.filter((s) => s.name !== 'Use of English / English Language')
+        .filter((s) => (jambGroupFilter === 'All' || s.group === jambGroupFilter) && (!jambSearchTerm || s.name.toLowerCase().includes(jambSearchTerm) || s.group.toLowerCase().includes(jambSearchTerm)));
+
+      $('jambSubjectGrid').innerHTML = electives.length ? electives.map((item) => {
+        const s = item.name;
+        const sel = selectedJambElectives.includes(s);
+        return `<button type="button" data-subj="${s}" class="jamb-subj-btn px-3 py-2.5 rounded-xl border text-xs font-semibold text-left transition ${sel ? 'border-peak-600 bg-peak-50 text-peak-800' : 'border-slate-200 hover:bg-slate-50 text-slate-700'}"><span class="block">${sel ? '✓ ' : ''}${s}</span><span class="text-[10px] font-medium text-slate-400">${item.group}</span></button>`;
+      }).join('') : '<div class="col-span-full text-xs text-slate-500 py-4 text-center">No matching subjects found.</div>';
+
+      $('jambSelectedCount').textContent = `${selectedJambElectives.length} / 3 selected`;
+      document.querySelectorAll('.jamb-subj-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.subj;
+          if (selectedJambElectives.includes(s)) selectedJambElectives = selectedJambElectives.filter((x) => x !== s);
+          else if (selectedJambElectives.length < 3) selectedJambElectives.push(s);
+          else return toast('You can select exactly 3 additional subjects.');
+          renderExamSetups();
+        });
+      });
+
+      // WAEC & NECO 9-subject configs
+      ['WAEC', 'NECO'].forEach((board) => {
+        $(`exam-setup-${board}`).innerHTML = `
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900">${board} SSCE Mock Environment</h2>
+            <p class="text-xs text-slate-500 mt-1 bg-sky-50 border border-sky-200 text-sky-900 px-3 py-2 rounded-xl">
+              PEAK's 9-subject selection is a preferred mock configuration, not a claim that every candidate must register for exactly nine subjects in the real examination.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-peak-600 uppercase">Paper 1 • Objective</div>
+              <p class="text-xs text-slate-500 mt-1">Auto-graded MCQ • 50 mins</p>
+              <button data-start-board="${board}" data-paper="Objective" class="mt-3 w-full py-2 rounded-lg bg-peak-600 text-white text-xs font-bold hover:bg-peak-700">Start Objective</button>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-peak-600 uppercase">Paper 2 • Theory &amp; Essay</div>
+              <p class="text-xs text-slate-500 mt-1">Written workspace + rubric • 90 mins</p>
+              <button data-start-board="${board}" data-paper="Theory" class="mt-3 w-full py-2 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-900">Start Theory</button>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-peak-600 uppercase">Paper 3 • Practical / Oral</div>
+              <p class="text-xs text-slate-500 mt-1">Structured response • 120 mins</p>
+              <button data-start-board="${board}" data-paper="Practical" class="mt-3 w-full py-2 rounded-lg border border-slate-300 text-slate-800 text-xs font-bold hover:bg-slate-50">Start Practical</button>
+            </div>
+          </div>`;
+      });
+
+      document.querySelectorAll('[data-start-board]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const board = b.dataset.startBoard;
+          const paper = b.dataset.paper;
+          if (paper === 'Objective') startInstructions({ exam: board, mode: 'Objective Paper', subjects: ALL_SUBJECTS, durationMins: 50 });
+          else startTheoryPaper(board, paper, paper === 'Theory' ? 90 : 120);
+        });
+      });
+    }
+
+    $('jambInstructionsBtn').addEventListener('click', () => {
+      if (selectedJambElectives.length !== 3) return toast('Please select exactly 3 additional subjects.');
+      const mode = $('jambModeSelect').value;
+      startInstructions({
+        exam: 'JAMB UTME',
+        mode: mode === 'full' ? 'Full 180-Question Mock' : 'Quick Practice Subset',
+        subjects: ['Use of English', ...selectedJambElectives],
+        durationMins: mode === 'full' ? 120 : 20,
+      });
+    });
+
+    function startInstructions(cfg) {
+      pendingExamConfig = cfg;
+      $('examSetupContainer').classList.add('hidden');
+      $('examResultsView').classList.add('hidden');
+      $('examInstructionsView').classList.remove('hidden');
+      $('instExamBadge').textContent = cfg.exam;
+      $('instTitle').textContent = `${cfg.exam} — ${cfg.mode}`;
+      $('instDetails').innerHTML = `
+        <div><span class="text-xs text-slate-500 block">Candidate</span><strong>${$('dashWelcomeName').textContent}</strong></div>
+        <div><span class="text-xs text-slate-500 block">Duration</span><strong>${cfg.durationMins} Minutes</strong></div>
+        <div class="col-span-2"><span class="text-xs text-slate-500 block">Subjects</span><strong>${cfg.subjects.slice(0, 4).join(', ')}${cfg.subjects.length > 4 ? ' (+ more)' : ''}</strong></div>`;
+    }
+
+    $('cancelInstBtn').addEventListener('click', () => {
+      $('examInstructionsView').classList.add('hidden');
+      $('examSetupContainer').classList.remove('hidden');
+    });
+
+    // Randomize options fairly while tracking correct index
+    function buildAttemptQuestion(q) {
+      const indexed = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans }));
+      for (let i = indexed.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+      }
+      return { ...q, opts: indexed.map((o) => o.text), ans: indexed.findIndex((o) => o.isCorrect) };
+    }
+
+    $('beginExamBtn').addEventListener('click', () => {
+      const cfg = pendingExamConfig;
+      const pool = QUESTION_BANK.filter((q) => cfg.subjects.includes(q.subject));
+      const questions = (pool.length ? pool : QUESTION_BANK).map(buildAttemptQuestion);
+      activeExamSession = {
+        ...cfg,
+        questions,
+        answers: {},
+        flags: {},
+        idx: 0,
+        secondsLeft: cfg.durationMins * 60,
+      };
+      $('examInstructionsView').classList.add('hidden');
+      $('liveExamView').classList.remove('hidden');
+      $('liveExamName').textContent = `${cfg.exam} • ${cfg.mode}`;
+      $('liveExamCandidate').textContent = `Candidate: ${$('dashWelcomeName').textContent}`;
+      startLiveTimer();
+      renderLiveQuestion();
+    });
+
+    function startLiveTimer() {
+      clearInterval(timerInterval);
+      const tick = () => {
+        const m = String(Math.floor(activeExamSession.secondsLeft / 60)).padStart(2, '0');
+        const s = String(activeExamSession.secondsLeft % 60).padStart(2, '0');
+        $('liveTimer').textContent = `${m}:${s}`;
+        if (activeExamSession.secondsLeft <= 0) finishExam();
+        activeExamSession.secondsLeft--;
+      };
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function renderLiveQuestion() {
+      const sess = activeExamSession;
+      const q = sess.questions[sess.idx];
+      $('liveQNum').textContent = `Question ${sess.idx + 1} of ${sess.questions.length}`;
+      $('liveQBadge').textContent = q.badge;
+      $('liveQTopic').textContent = `${q.subject} • ${q.topic}`;
+      $('liveQText').textContent = q.q;
+      $('liveFlagBtn').textContent = sess.flags[sess.idx] ? '★ Flagged' : 'Flag for Review';
+
+      const labels = ['A', 'B', 'C', 'D'];
+      $('liveOptions').innerHTML = q.opts.map((opt, i) => {
+        const chosen = sess.answers[sess.idx] === i;
+        return `<button type="button" data-opt="${i}" class="w-full text-left px-4 py-3 rounded-xl border text-sm flex items-center gap-3 transition ${chosen ? 'border-2 border-peak-600 bg-peak-50 font-semibold text-peak-900' : 'border-slate-200 hover:bg-slate-50'}">
+          <span class="w-7 h-7 rounded-lg ${chosen ? 'bg-peak-600 text-white' : 'bg-slate-100 text-slate-700'} font-bold text-xs flex items-center justify-center shrink-0">${labels[i]}</span>
+          <span>${opt}</span>
+        </button>`;
+      }).join('');
+      document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
+        sess.answers[sess.idx] = Number(b.dataset.opt);
+        renderLiveQuestion();
+      }));
+
+      // Palette
+      $('livePalette').innerHTML = sess.questions.map((_, i) => {
+        let cls = 'bg-slate-200 text-slate-700';
+        if (i === sess.idx) cls = 'bg-peak-600 text-white ring-2 ring-peak-200';
+        else if (sess.flags[i]) cls = 'bg-amber-400 text-slate-900';
+        else if (sess.answers[i] !== undefined) cls = 'bg-emerald-500 text-white';
+        return `<button type="button" data-jump="${i}" class="h-8 rounded-lg text-xs font-bold ${cls}">${i + 1}</button>`;
+      }).join('');
+      document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => {
+        sess.idx = Number(b.dataset.jump);
+        renderLiveQuestion();
+      }));
+
+      $('livePrevBtn').disabled = sess.idx === 0;
+      $('liveNextBtn').disabled = sess.idx === sess.questions.length - 1;
+    }
+
+    $('livePrevBtn').addEventListener('click', () => { if (activeExamSession && activeExamSession.idx > 0) { activeExamSession.idx--; renderLiveQuestion(); } });
+    $('liveNextBtn').addEventListener('click', () => { if (activeExamSession && activeExamSession.idx < activeExamSession.questions.length - 1) { activeExamSession.idx++; renderLiveQuestion(); } });
+    $('liveFlagBtn').addEventListener('click', () => { if (activeExamSession) { activeExamSession.flags[activeExamSession.idx] = !activeExamSession.flags[activeExamSession.idx]; renderLiveQuestion(); } });
+    $('submitExamBtn').addEventListener('click', () => showConfirm('Submit Examination?', 'Are you sure you want to finish and submit your answers?', finishExam));
+
+    function finishExam() {
+      clearInterval(timerInterval);
+      const sess = activeExamSession;
+      let correct = 0;
+      const bySubj = {};
+      const details = sess.questions.map((q, i) => {
+        const userAns = sess.answers[i];
+        const ok = userAns === q.ans;
+        if (ok) correct++;
+        bySubj[q.subject] = bySubj[q.subject] || { c: 0, t: 0 };
+        bySubj[q.subject].t++; if (ok) bySubj[q.subject].c++;
+        return { subject: q.subject, topic: q.topic, q: q.q, opts: q.opts, ans: q.ans, userAns, ok, exp: q.exp, badge: q.badge };
+      });
+      const total = details.length;
+      const pct = Math.round((correct / total) * 100);
+      const isJamb = sess.exam === 'JAMB UTME';
+      const score400 = isJamb ? Math.round((correct / total) * 400) : undefined;
+
+      state.attempts.unshift({ date: new Date().toLocaleDateString(), exam: sess.exam, mode: sess.mode, score400, pct, correct, total, subjectBreakdown: bySubj, details });
+      saveState();
+
+      $('liveExamView').classList.add('hidden');
+      $('examResultsView').classList.remove('hidden');
+      $('resBadge').textContent = `${sess.exam} • ${sess.mode}`;
+      $('resScore').textContent = isJamb ? `${score400} / 400 (${pct}%)` : `${correct} / ${total} (${pct}%)`;
+      $('resSubtext').textContent = isJamb ? 'Proportional JAMB UTME score calculated out of 400.' : 'Auto-graded objective score.';
+      $('resBreakdown').innerHTML = Object.entries(bySubj).map(([s, v]) => `
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">${s}</div>
+          <div class="font-display text-xl font-extrabold text-slate-900 mt-1">${v.c} / ${v.t}</div>
+        </div>`).join('');
+
+      const labels = ['A', 'B', 'C', 'D'];
+      $('resCorrections').innerHTML = details.map((d, i) => `
+        <div class="bg-white border ${d.ok ? 'border-emerald-200' : 'border-rose-200'} rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-bold text-slate-500">Q${i + 1} • ${d.subject} — ${d.topic}</span>
+            <span class="px-2 py-0.5 rounded-full font-bold ${d.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${d.ok ? 'Correct' : 'Incorrect'}</span>
+          </div>
+          <p class="font-semibold text-sm text-slate-900">${d.q}</p>
+          <p class="text-xs text-slate-600 mt-1.5">Your answer: <strong>${d.userAns !== undefined ? labels[d.userAns] + '. ' + d.opts[d.userAns] : 'Unanswered'}</strong> | Correct: <strong>${labels[d.ans]}. ${d.opts[d.ans]}</strong></p>
+          <p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl mt-2"><strong>Explanation:</strong> ${d.exp}</p>
+        </div>`).join('');
+      activeExamSession = null;
+    }
+
+    // Theory / Practical Paper
+    function startTheoryPaper(board, paper, mins) {
+      activeTheoryPaper = { board, paper, secondsLeft: mins * 60 };
+      $('examSetupContainer').classList.add('hidden');
+      $('theoryExamView').classList.remove('hidden');
+      $('theoryExamBadge').textContent = `${board} ${paper}`;
+      $('theoryExamTitle').textContent = `${board} ${paper} Paper`;
+      const prompts = THEORY_PROMPTS[board] || THEORY_PROMPTS.WAEC;
+      $('theoryQuestionsContainer').innerHTML = prompts.map((p, idx) => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <p class="font-semibold text-slate-900 text-sm sm:text-base">${p.q}</p>
+          <textarea rows="5" placeholder="Write your answer here..." class="w-full p-3.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-peak-500 focus:outline-none"></textarea>
+          <div id="rubric-${idx}" class="hidden bg-peak-50 border border-peak-200 rounded-xl p-3 text-xs text-peak-900 space-y-1">
+            <strong>Marking-Scheme Self-Assessment Checklist:</strong>
+            ${p.rubric.map((r) => `<label class="flex items-center gap-2"><input type="checkbox" class="rounded" /> <span>${r}</span></label>`).join('')}
+          </div>
+        </div>`).join('');
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const m = String(Math.floor(activeTheoryPaper.secondsLeft / 60)).padStart(2, '0');
+        const s = String(activeTheoryPaper.secondsLeft % 60).padStart(2, '0');
+        $('theoryTimer').textContent = `${m}:${s}`;
+        if (activeTheoryPaper.secondsLeft <= 0) $('submitTheoryBtn').click();
+        activeTheoryPaper.secondsLeft--;
+      }, 1000);
+    }
+
+    $('submitTheoryBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      document.querySelectorAll('[id^="rubric-"]').forEach((r) => r.classList.remove('hidden'));
+      toast('Paper submitted! Use the marking-scheme checklists to self-assess.');
+    });
+
+    $('backToExamsBtn').addEventListener('click', () => {
+      $('examResultsView').classList.add('hidden');
+      $('theoryExamView').classList.add('hidden');
+      $('examSetupContainer').classList.remove('hidden');
+    });
+
+    // =========================================================
+    // LEARNING CENTRE
+    // =========================================================
+    function renderLearning() {
+      const searchEl = $('learnSearchInput');
+      if (searchEl && !searchEl.dataset.bound) {
+        searchEl.dataset.bound = '1';
+        searchEl.addEventListener('input', (e) => { learnSearchTerm = e.target.value.trim().toLowerCase(); renderLearning(); });
+      }
+      $('learnSubjectChips').innerHTML = SUBJECT_GROUPS.map((g) => `<button data-lgroup="${g}" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${learnGroupFilter === g ? 'bg-peak-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-peak-500'}">${g}</button>`).join('');
+      $('learnSubjectChips').querySelectorAll('[data-lgroup]').forEach((b) => b.addEventListener('click', () => { learnGroupFilter = b.dataset.lgroup; renderLearning(); }));
+
+      const filtered = LESSONS.filter((l) => {
+        const matchGroup = learnGroupFilter === 'All' || l.group === learnGroupFilter;
+        const matchSearch = !learnSearchTerm || l.subject.toLowerCase().includes(learnSearchTerm) || l.topic.toLowerCase().includes(learnSearchTerm) || l.group.toLowerCase().includes(learnSearchTerm);
+        return matchGroup && matchSearch;
+      });
+
+      $('learnLessonsList').innerHTML = filtered.length ? filtered.map((l) => {
+        const st = state.lessonStatus[l.id] || 'Not Started';
+        const isOffline = !!state.offlineLessons[l.id];
+        return `
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-peak-100 text-peak-800 text-xs font-bold">${l.subject}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">${l.group}</span>
+              </div>
+              <span class="text-xs font-semibold ${st === 'Mastered' ? 'text-emerald-600' : 'text-slate-500'}">${st}</span>
+            </div>
+            <h3 class="font-display font-bold text-slate-900">${l.topic}</h3>
+            <p class="text-sm text-slate-600">${l.explanation}</p>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700"><strong>Definition:</strong> ${l.definition}</div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900"><strong>Worked Example:</strong> ${l.example}</div>
+            ${l.diagram ? `<div class="pt-1">${l.diagram}</div>` : ''}
+            <p class="text-xs text-slate-500"><strong>Summary:</strong> ${l.summary}</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
+            <button data-cycle-lesson="${l.id}" class="px-3 py-1.5 rounded-lg bg-peak-600 text-white text-xs font-semibold hover:bg-peak-700">Mark: ${st === 'Mastered' ? 'Reset' : st === 'In Progress' ? 'Mastered' : 'In Progress'}</button>
+            <button data-offline-lesson="${l.id}" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50">${isOffline ? '✓ Saved Offline' : 'Save Offline'}</button>
+          </div>
+        </article>`;
+      }).join('') : '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">No subjects or lessons matched your filter. Try clearing the search box.</div>';
+
+      document.querySelectorAll('[data-cycle-lesson]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.cycleLesson;
+        const order = ['Not Started', 'In Progress', 'Mastered'];
+        const cur = state.lessonStatus[id] || 'Not Started';
+        state.lessonStatus[id] = order[(order.indexOf(cur) + 1) % order.length];
+        saveState(); renderLearning();
+      }));
+      document.querySelectorAll('[data-offline-lesson]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.offlineLesson;
+        state.offlineLessons[id] = true;
+        saveState(); renderLearning();
+        toast('Lesson cached for offline viewing on this device.');
+      }));
+    }
+
+    // =========================================================
+    // VIDEO LESSONS (VERIFIED REAL YOUTUBE ONLY)
+    // =========================================================
+    function videoCardHTML(v) {
+      const watched = state.watchedVideos.includes(v.id);
+      return `
+      <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+        <div class="relative aspect-video bg-slate-200">
+          <img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" class="w-full h-full object-cover" loading="lazy" />
+          <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/80 text-white text-[10px] font-bold">${v.subject}</span>
+          ${watched ? '<span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Watched</span>' : ''}
+        </div>
+        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-sm text-slate-900 line-clamp-2">${v.title}</h3>
+            <p class="text-xs text-slate-500 mt-1">Source: ${v.source}</p>
+          </div>
+          <div class="flex gap-2">
+            <button data-watch-id="${v.id}" class="flex-1 py-2 rounded-xl bg-peak-600 hover:bg-peak-700 text-white text-xs font-bold">Watch Video</button>
+            <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50">↗</a>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function bindVideoButtons(root) {
+      root.querySelectorAll('[data-watch-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = VERIFIED_VIDEOS.find((x) => x.id === btn.dataset.watchId);
+          if (!v) return;
+          if (!state.watchedVideos.includes(v.id)) { state.watchedVideos.push(v.id); saveState(); }
+          $('videoModalTitle').textContent = v.title;
+          $('videoModalMeta').textContent = `${v.subject} • ${v.source}`;
+          $('videoIframe').src = `https://www.youtube.com/embed/${v.id}`;
+          $('videoExternalLink').href = v.url;
+          $('videoModal').classList.remove('hidden');
+          $('videoPracticeBtn').onclick = () => { $('videoModal').classList.add('hidden'); $('videoIframe').src = ''; switchView('exams'); };
+          renderVideos();
+        });
+      });
+    }
+
+    $('closeVideoModal').addEventListener('click', () => {
+      $('videoModal').classList.add('hidden');
+      $('videoIframe').src = '';
+    });
+
+    function renderVideos() {
+      $('videoGrid').innerHTML = VERIFIED_VIDEOS.map(videoCardHTML).join('');
+      bindVideoButtons($('videoGrid'));
+    }
+
+    // =========================================================
+    // AI STUDY ASSISTANT (LIVE GEMINI API)
+    // =========================================================
+    function addTutorMsg(role, text) {
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'ml-auto bg-peak-600 text-white rounded-2xl p-3.5 max-w-[85%] text-sm shadow-sm'
+        : 'bg-white border border-slate-200 rounded-2xl p-3.5 max-w-[85%] text-sm text-slate-800 shadow-sm whitespace-pre-wrap';
+      div.textContent = text;
+      $('tutorMessages').appendChild(div);
+      $('tutorMessages').scrollTop = $('tutorMessages').scrollHeight;
+      return div;
+    }
+
+    async function askGeminiTutor(prompt) {
+      addTutorMsg('user', prompt);
+      const loading = addTutorMsg('model', 'Thinking...');
+      $('tutorSendBtn').disabled = true;
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            systemInstruction: { parts: [{ text: 'You are PEAK AI Tutor helping Nigerian secondary-school students prepare for JAMB UTME, WAEC, and NECO SSCE. Be clear, encouraging, accurate, and explain step-by-step.' }] }
+          })
+        });
+        if (!res.ok) throw new Error('Could not reach the Gemini AI service.');
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received. Please try again.';
+        loading.textContent = reply;
+      } catch (err) {
+        loading.textContent = `Unable to connect to the live AI tutor right now (${err.message}).`;
+        loading.className = 'bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-3.5 max-w-[85%] text-sm';
+      } finally {
+        $('tutorSendBtn').disabled = false;
+      }
+    }
+
+    $('tutorForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = $('tutorInput').value.trim();
+      if (!q) return;
+      $('tutorInput').value = '';
+      askGeminiTutor(q);
+    });
+    document.querySelectorAll('.tutor-quick').forEach((b) => b.addEventListener('click', () => askGeminiTutor(b.dataset.prompt)));
+
+    // =========================================================
+    // ANALYTICS (REAL DATA ONLY)
+    // =========================================================
+    function renderAnalytics() {
+      if (!state.attempts.length) {
+        $('analyticsContent').innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
+            <h2 class="font-display font-bold text-slate-900">No analytics data yet</h2>
+            <p class="text-sm text-slate-500 mt-1 mb-4">Complete at least one JAMB, WAEC, or NECO mock to unlock real accuracy charts and weak-topic insights.</p>
+            <button onclick="document.querySelector('[data-nav=exams]').click()" class="px-5 py-2.5 rounded-xl bg-peak-600 text-white text-sm font-bold">Take a Mock Exam</button>
+          </div>`;
+        return;
+      }
+      const bySubj = {};
+      state.attempts.forEach((a) => Object.entries(a.subjectBreakdown || {}).forEach(([s, v]) => {
+        bySubj[s] = bySubj[s] || { c: 0, t: 0 };
+        bySubj[s].c += v.c; bySubj[s].t += v.t;
+      }));
+      $('analyticsContent').innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <h2 class="font-display font-bold text-slate-900">Subject Accuracy (Real Attempts)</h2>
+          ${Object.entries(bySubj).map(([s, v]) => {
+            const p = Math.round((v.c / v.t) * 100);
+            return `<div><div class="flex justify-between text-xs font-semibold mb-1"><span>${s}</span><span>${p}% (${v.c}/${v.t})</span></div><div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${p >= 60 ? 'bg-peak-600' : 'bg-rose-500'} rounded-full" style="width:${p}%"></div></div></div>`;
+          }).join('')}
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
+          <h2 class="font-display font-bold text-slate-900 mb-3">Attempt History</h2>
+          <table class="w-full text-sm text-left"><thead class="text-xs text-slate-500 uppercase border-b border-slate-200"><tr><th class="py-2">Date</th><th class="py-2">Exam</th><th class="py-2">Score</th></tr></thead>
+          <tbody>${state.attempts.map((a) => `<tr class="border-b border-slate-100"><td class="py-2.5">${a.date}</td><td class="py-2.5 font-medium">${a.exam} • ${a.mode}</td><td class="py-2.5 font-bold text-peak-700">${a.score400 !== undefined ? a.score400 + '/400' : a.pct + '%'}</td></tr>`).join('')}</tbody></table>
+        </div>`;
+    }
+
+    // =========================================================
+    // STUDY PLAN
+    // =========================================================
+    function renderPlan() {
+      $('planExamSelect').value = state.targetExam;
+      $('planDateInput').value = state.targetDate;
+      $('studyTasksList').innerHTML = state.tasks.map((t) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 ${t.done ? 'bg-slate-50' : 'bg-white'}">
+          <label class="flex items-center gap-3 flex-1 cursor-pointer">
+            <input type="checkbox" data-task-toggle="${t.id}" ${t.done ? 'checked' : ''} class="w-4 h-4 accent-peak-600" />
+            <span class="text-sm ${t.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${t.text}</span>
+          </label>
+          <button data-task-del="${t.id}" class="text-xs text-rose-500 hover:underline font-semibold">Remove</button>
+        </div>`).join('');
+      document.querySelectorAll('[data-task-toggle]').forEach((el) => el.addEventListener('change', () => {
+        state.tasks = state.tasks.map((t) => t.id === el.dataset.taskToggle ? { ...t, done: el.checked } : t);
+        saveState(); renderPlan();
+      }));
+      document.querySelectorAll('[data-task-del]').forEach((el) => el.addEventListener('click', () => {
+        state.tasks = state.tasks.filter((t) => t.id !== el.dataset.taskDel);
+        saveState(); renderPlan();
+      }));
+    }
+
+    $('planExamSelect').addEventListener('change', (e) => { state.targetExam = e.target.value; saveState(); renderDashboard(); });
+    $('planDateInput').addEventListener('change', (e) => { state.targetDate = e.target.value; saveState(); renderDashboard(); });
+    $('addTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = $('newTaskInput').value.trim();
+      if (!text) return;
+      state.tasks.unshift({ id: 't-' + Date.now(), text, done: false });
+      $('newTaskInput').value = '';
+      saveState(); renderPlan();
+    });
+    $('generatePlanBtn').addEventListener('click', () => {
+      toast('Study plan refreshed from your target exam & progress.');
+      renderPlan();
+    });
+
+    function renderAll() {
+      updateUserUI();
+      renderDashboard();
+      renderExamSetups();
+      renderLearning();
+      renderVideos();
+      renderPlan();
+    }
+
+    window.addEventListener('load', () => {
+      renderAll();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
